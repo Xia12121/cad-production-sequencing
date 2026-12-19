@@ -24,7 +24,7 @@ Play the [2 minute 34 second walkthrough](explanation-1080p.mp4?raw=true). Engli
 
 The [worked example](ALGORITHM.md#worked-example-from-the-film) explains each calculation. For a quicker overview, watch the [34-second film](overview-1080p.mp4?raw=true). Both films use the same synthetic STEP meshes and final sequence as the live demo.
 
-Open **demo.html** in a recent desktop browser for the live demo. The file works offline without a server. Chrome was used for the end-to-end tests.
+Extract [demo.zip](demo.zip?raw=true) or use the copy of **demo.html** at the repository root. Open **demo.html** in a recent desktop browser. The file works offline without a server. Chrome was used for the end-to-end tests.
 
 Select **Compare orders** on the 35-model STEP demo to compare four plans. The common bar scale lets you see how much each transition contributes. Select a bar to inspect the pair. Close the comparison to return to the production sequence.
 
@@ -118,7 +118,7 @@ An optional `--settings weights.json` overrides individual values. Geometry, mat
 
 ## Rebuild
 
-- Run `python3 scripts/build.py` to bundle source, sample caches, original synthetic STEP files and the vendored reader into demo.html. Python 3.9+ is sufficient.
+- Run `python3 scripts/build.py` to bundle source, sample caches, original synthetic STEP files and the vendored reader into demo.html. Python 3.9+ is sufficient. To package just the offline demo for download, run `python3 -m zipfile -c demo.zip demo.html`.
 - To refresh the demo from the 35 included STEP files, run `node scripts/cache-step.js` first. It uses the same tessellation and feature code as an import.
 - To regenerate the synthetic solids from scratch, install CadQuery 2.6.1 under Python 3.12, run `python scripts/generate_parts.py`, then `python scripts/build.py --geometry`. This recreates the synthetic sample assets.
 - The optional browser smoke test uses Playwright Core and a local Google Chrome installation. Run `node tests/browser.cjs` with playwright-core on the Node module path. It exercises only bundled synthetic data.

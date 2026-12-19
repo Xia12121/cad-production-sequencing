@@ -2,20 +2,24 @@
 
 Which part should a machine make next? This demo compares **35 different CAD models** and finds an order that keeps similar parts together. In the sample batch, the machine changes product families **4 times instead of 25**.
 
-[**Full demo · 2 min 34 s**](explanation-1080p.mp4?raw=true) · [**Quick overview · 34 s**](overview-1080p.mp4?raw=true) · [**Download the interactive demo**](demo.html?raw=true) · [**View the production sequence**](sequence.csv)
+https://github.com/user-attachments/assets/d64d1e79-15a8-4e5a-89a0-df86b27b6a38
 
-[![35 silver STEP models move from file order into production order. After they settle, five colors reveal the groups.](docs/sequence.gif)](explanation-1080p.mp4?raw=true)
+[**Full video · 2:34**](explanation-1080p.mp4?raw=true) · [**Short video · 0:34**](overview-1080p.mp4?raw=true) · [**Interactive demo · ZIP**](demo.zip?raw=true) · [**Production sequence · CSV**](sequence.csv)
 
-The models stay silver until the last one lands. Each color then marks one continuous run of related designs. Both 1080p videos use English on-screen explanations and instrumental music.
+Both 1080p videos explain the process on screen, with instrumental music and no narration.
 
 ## Try it in a browser
 
-1. Download [demo.html](demo.html?raw=true) and open the saved file in a desktop browser. It runs offline.
+1. Download [demo.zip](demo.zip?raw=true), extract it and open **demo.html** in a desktop browser. It runs offline.
 2. Select **Optimized** to rearrange the parts. Choose **Cup lid** to inspect seven different designs.
 3. Open **Compare orders** and click a bar to see the two parts behind that changeover.
 4. Choose **Export sequence → Numbered models ZIP** to get the STEP files in production order, a CSV and a JSON plan. [Download the sample output](Ordered-STEP.zip?raw=true).
 
 ## What changes when we reorder the same parts?
+
+![35 silver STEP models move from file order into production order. After they settle, five colors reveal the groups.](docs/sequence.gif)
+
+The models stay silver until the last one lands. Each color then marks one continuous run of related designs.
 
 | Production order | Family changes | Mean match between neighbors | Estimated setup |
 |:---|---:|---:|---:|
