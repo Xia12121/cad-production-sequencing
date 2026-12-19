@@ -1,0 +1,702 @@
+[
+  {
+    "id": "P-001",
+    "family": "Drawer pull",
+    "variant": "Square bridge",
+    "holes": 0,
+    "dimensions": [
+      132.0,
+      22.0,
+      40.0
+    ],
+    "area": 13330.994,
+    "volume": 54703.099,
+    "material": "Aluminum 6061",
+    "fixture": "Soft jaws",
+    "tools": [
+      "Face mill",
+      "End mill",
+      "Drill"
+    ]
+  },
+  {
+    "id": "P-002",
+    "family": "Desk tray",
+    "variant": "Wave",
+    "holes": 0,
+    "dimensions": [
+      204.0,
+      132.0,
+      23.0
+    ],
+    "area": 81699.452,
+    "volume": 193589.043,
+    "material": "ABS",
+    "fixture": "Vacuum table",
+    "tools": [
+      "Face mill",
+      "End mill",
+      "Ball end mill"
+    ]
+  },
+  {
+    "id": "P-003",
+    "family": "Drawer pull",
+    "variant": "Folded rail",
+    "holes": 1,
+    "dimensions": [
+      144.0,
+      20.0,
+      44.0
+    ],
+    "area": 11810.385,
+    "volume": 37004.357,
+    "material": "Aluminum 6061",
+    "fixture": "Soft jaws",
+    "tools": [
+      "Face mill",
+      "End mill",
+      "Drill"
+    ]
+  },
+  {
+    "id": "P-004",
+    "family": "Cup lid",
+    "variant": "Carry loop",
+    "holes": 1,
+    "dimensions": [
+      94.0,
+      94.0,
+      53.0
+    ],
+    "area": 23377.351,
+    "volume": 35838.888,
+    "material": "Polypropylene",
+    "fixture": "Rim fixture",
+    "tools": [
+      "Face mill",
+      "Ball end mill",
+      "Drill"
+    ]
+  },
+  {
+    "id": "P-005",
+    "family": "Drawer pull",
+    "variant": "Soft arch",
+    "holes": 0,
+    "dimensions": [
+      144.0,
+      18.0,
+      42.0
+    ],
+    "area": 9287.875,
+    "volume": 33975.306,
+    "material": "Aluminum 6061",
+    "fixture": "Soft jaws",
+    "tools": [
+      "Face mill",
+      "End mill",
+      "Drill"
+    ]
+  },
+  {
+    "id": "P-006",
+    "family": "Drawer pull",
+    "variant": "Scallop",
+    "holes": 0,
+    "dimensions": [
+      138.0,
+      26.0,
+      46.951
+    ],
+    "area": 15784.061,
+    "volume": 66972.075,
+    "material": "Aluminum 6061",
+    "fixture": "Soft jaws",
+    "tools": [
+      "Face mill",
+      "End mill",
+      "Drill"
+    ]
+  },
+  {
+    "id": "P-007",
+    "family": "Cup lid",
+    "variant": "Flip top",
+    "holes": 1,
+    "dimensions": [
+      94.0,
+      94.0,
+      54.097
+    ],
+    "area": 24630.084,
+    "volume": 37374.669,
+    "material": "Polypropylene",
+    "fixture": "Rim fixture",
+    "tools": [
+      "Face mill",
+      "Ball end mill",
+      "Drill"
+    ]
+  },
+  {
+    "id": "P-008",
+    "family": "Drawer pull",
+    "variant": "T-bar",
+    "holes": 0,
+    "dimensions": [
+      157.0,
+      21.4,
+      42.5
+    ],
+    "area": 12747.483,
+    "volume": 46678.168,
+    "material": "Aluminum 6061",
+    "fixture": "Soft jaws",
+    "tools": [
+      "Form tool",
+      "End mill",
+      "Drill"
+    ]
+  },
+  {
+    "id": "P-009",
+    "family": "Phone stand",
+    "variant": "Arch",
+    "holes": 2,
+    "dimensions": [
+      90.0,
+      94.0,
+      106.345
+    ],
+    "area": 30843.432,
+    "volume": 83592.552,
+    "material": "Aluminum 6061",
+    "fixture": "Angle plate",
+    "tools": [
+      "End mill",
+      "Ball end mill",
+      "Drill"
+    ]
+  },
+  {
+    "id": "P-010",
+    "family": "Cup lid",
+    "variant": "Angled straw",
+    "holes": 1,
+    "dimensions": [
+      94.0,
+      94.0,
+      57.734
+    ],
+    "area": 22766.653,
+    "volume": 28749.902,
+    "material": "PET",
+    "fixture": "Rim fixture",
+    "tools": [
+      "Face mill",
+      "Ball end mill",
+      "Drill"
+    ]
+  },
+  {
+    "id": "P-011",
+    "family": "Cup lid",
+    "variant": "Slide lock",
+    "holes": 1,
+    "dimensions": [
+      94.0,
+      94.0,
+      27.5
+    ],
+    "area": 21868.364,
+    "volume": 38598.572,
+    "material": "Polypropylene",
+    "fixture": "Rim fixture",
+    "tools": [
+      "Face mill",
+      "Ball end mill",
+      "Drill"
+    ]
+  },
+  {
+    "id": "P-012",
+    "family": "Bottle",
+    "variant": "Faceted tonic",
+    "holes": 0,
+    "dimensions": [
+      75.0,
+      75.0,
+      170.0
+    ],
+    "area": 40120.944,
+    "volume": 535981.295,
+    "material": "HDPE",
+    "fixture": "Contour jaws",
+    "tools": [
+      "Face mill",
+      "Form tool",
+      "Ball end mill"
+    ]
+  },
+  {
+    "id": "P-013",
+    "family": "Desk tray",
+    "variant": "Bento",
+    "holes": 0,
+    "dimensions": [
+      200.0,
+      128.0,
+      24.0
+    ],
+    "area": 82031.53,
+    "volume": 206757.71,
+    "material": "ABS",
+    "fixture": "Vacuum table",
+    "tools": [
+      "Face mill",
+      "End mill",
+      "Ball end mill"
+    ]
+  },
+  {
+    "id": "P-014",
+    "family": "Desk tray",
+    "variant": "Chevron",
+    "holes": 0,
+    "dimensions": [
+      210.0,
+      130.0,
+      23.0
+    ],
+    "area": 80227.22,
+    "volume": 192148.269,
+    "material": "ABS",
+    "fixture": "Vacuum table",
+    "tools": [
+      "Face mill",
+      "End mill",
+      "Ball end mill"
+    ]
+  },
+  {
+    "id": "P-015",
+    "family": "Desk tray",
+    "variant": "Six Pockets",
+    "holes": 0,
+    "dimensions": [
+      188.0,
+      126.0,
+      27.0
+    ],
+    "area": 86643.182,
+    "volume": 224863.326,
+    "material": "ABS",
+    "fixture": "Vacuum table",
+    "tools": [
+      "Face mill",
+      "End mill",
+      "Ball end mill"
+    ]
+  },
+  {
+    "id": "P-016",
+    "family": "Bottle",
+    "variant": "Hip flask",
+    "holes": 0,
+    "dimensions": [
+      101.0,
+      43.0,
+      174.0
+    ],
+    "area": 46938.863,
+    "volume": 606471.673,
+    "material": "HDPE",
+    "fixture": "Soft jaws",
+    "tools": [
+      "Face mill",
+      "Form tool",
+      "Ball end mill"
+    ]
+  },
+  {
+    "id": "P-017",
+    "family": "Desk tray",
+    "variant": "Twin Orbit",
+    "holes": 0,
+    "dimensions": [
+      214.0,
+      118.0,
+      24.0
+    ],
+    "area": 66263.752,
+    "volume": 246242.336,
+    "material": "ABS",
+    "fixture": "Vacuum table",
+    "tools": [
+      "Face mill",
+      "End mill",
+      "Ball end mill"
+    ]
+  },
+  {
+    "id": "P-018",
+    "family": "Drawer pull",
+    "variant": "Twin rail",
+    "holes": 0,
+    "dimensions": [
+      141.0,
+      36.0,
+      36.8
+    ],
+    "area": 16495.769,
+    "volume": 60080.646,
+    "material": "Aluminum 6061",
+    "fixture": "Soft jaws",
+    "tools": [
+      "Form tool",
+      "End mill",
+      "Drill"
+    ]
+  },
+  {
+    "id": "P-019",
+    "family": "Bottle",
+    "variant": "Long neck",
+    "holes": 0,
+    "dimensions": [
+      64.144,
+      64.144,
+      202.0
+    ],
+    "area": 35657.41,
+    "volume": 433332.86,
+    "material": "HDPE",
+    "fixture": "Contour jaws",
+    "tools": [
+      "Face mill",
+      "Form tool",
+      "Ball end mill"
+    ]
+  },
+  {
+    "id": "P-020",
+    "family": "Bottle",
+    "variant": "Refill jug",
+    "holes": 1,
+    "dimensions": [
+      104.0,
+      61.0,
+      179.0
+    ],
+    "area": 68011.018,
+    "volume": 909724.395,
+    "material": "HDPE",
+    "fixture": "Soft jaws",
+    "tools": [
+      "Face mill",
+      "Form tool",
+      "Ball end mill"
+    ]
+  },
+  {
+    "id": "P-021",
+    "family": "Bottle",
+    "variant": "Classic milk",
+    "holes": 0,
+    "dimensions": [
+      80.0,
+      80.0,
+      172.0
+    ],
+    "area": 46094.825,
+    "volume": 684435.044,
+    "material": "HDPE",
+    "fixture": "Contour jaws",
+    "tools": [
+      "Face mill",
+      "Form tool",
+      "Ball end mill"
+    ]
+  },
+  {
+    "id": "P-022",
+    "family": "Cup lid",
+    "variant": "Sip rim",
+    "holes": 2,
+    "dimensions": [
+      94.0,
+      94.0,
+      23.737
+    ],
+    "area": 21943.925,
+    "volume": 46070.806,
+    "material": "Polypropylene",
+    "fixture": "Rim fixture",
+    "tools": [
+      "Face mill",
+      "Ball end mill",
+      "Drill"
+    ]
+  },
+  {
+    "id": "P-023",
+    "family": "Cup lid",
+    "variant": "Twist grip",
+    "holes": 0,
+    "dimensions": [
+      94.0,
+      94.0,
+      36.0
+    ],
+    "area": 28848.074,
+    "volume": 56733.668,
+    "material": "Polypropylene",
+    "fixture": "Rim fixture",
+    "tools": [
+      "Face mill",
+      "Ball end mill",
+      "Drill"
+    ]
+  },
+  {
+    "id": "P-024",
+    "family": "Bottle",
+    "variant": "Pump dispenser",
+    "holes": 0,
+    "dimensions": [
+      85.0,
+      58.0,
+      189.0
+    ],
+    "area": 47799.031,
+    "volume": 633597.293,
+    "material": "HDPE",
+    "fixture": "Contour jaws",
+    "tools": [
+      "Face mill",
+      "Form tool",
+      "Ball end mill"
+    ]
+  },
+  {
+    "id": "P-025",
+    "family": "Phone stand",
+    "variant": "Orbit",
+    "holes": 1,
+    "dimensions": [
+      86.0,
+      92.0,
+      102.62
+    ],
+    "area": 27942.235,
+    "volume": 77953.238,
+    "material": "ABS",
+    "fixture": "Angle plate",
+    "tools": [
+      "End mill",
+      "Ball end mill",
+      "Drill"
+    ]
+  },
+  {
+    "id": "P-026",
+    "family": "Desk tray",
+    "variant": "Pen Rails",
+    "holes": 0,
+    "dimensions": [
+      208.0,
+      121.0,
+      20.0
+    ],
+    "area": 75679.997,
+    "volume": 218134.37,
+    "material": "ABS",
+    "fixture": "Vacuum table",
+    "tools": [
+      "Face mill",
+      "End mill",
+      "Ball end mill"
+    ]
+  },
+  {
+    "id": "P-027",
+    "family": "Phone stand",
+    "variant": "Butterfly",
+    "holes": 4,
+    "dimensions": [
+      91.133,
+      92.0,
+      104.297
+    ],
+    "area": 31764.04,
+    "volume": 82828.757,
+    "material": "ABS",
+    "fixture": "Angle plate",
+    "tools": [
+      "End mill",
+      "Ball end mill",
+      "Drill"
+    ]
+  },
+  {
+    "id": "P-028",
+    "family": "Phone stand",
+    "variant": "Fork",
+    "holes": 0,
+    "dimensions": [
+      80.0,
+      88.0,
+      98.841
+    ],
+    "area": 25550.767,
+    "volume": 71551.026,
+    "material": "Aluminum 6061",
+    "fixture": "Angle plate",
+    "tools": [
+      "End mill",
+      "Ball end mill",
+      "Drill"
+    ]
+  },
+  {
+    "id": "P-029",
+    "family": "Phone stand",
+    "variant": "Ribbon",
+    "holes": 0,
+    "dimensions": [
+      78.0,
+      90.0,
+      101.319
+    ],
+    "area": 40348.523,
+    "volume": 137529.985,
+    "material": "ABS",
+    "fixture": "Angle plate",
+    "tools": [
+      "End mill",
+      "Ball end mill",
+      "Drill"
+    ]
+  },
+  {
+    "id": "P-030",
+    "family": "Cup lid",
+    "variant": "Dome",
+    "holes": 1,
+    "dimensions": [
+      94.0,
+      94.0,
+      48.6
+    ],
+    "area": 26936.003,
+    "volume": 31416.841,
+    "material": "PET",
+    "fixture": "Rim fixture",
+    "tools": [
+      "Face mill",
+      "Ball end mill",
+      "Drill"
+    ]
+  },
+  {
+    "id": "P-031",
+    "family": "Bottle",
+    "variant": "Sport squeeze",
+    "holes": 0,
+    "dimensions": [
+      74.0,
+      74.0,
+      180.0
+    ],
+    "area": 44309.779,
+    "volume": 556266.526,
+    "material": "HDPE",
+    "fixture": "Contour jaws",
+    "tools": [
+      "Face mill",
+      "Form tool",
+      "Ball end mill"
+    ]
+  },
+  {
+    "id": "P-032",
+    "family": "Phone stand",
+    "variant": "Apex",
+    "holes": 1,
+    "dimensions": [
+      90.0,
+      86.0,
+      105.585
+    ],
+    "area": 31106.298,
+    "volume": 87716.581,
+    "material": "ABS",
+    "fixture": "Angle plate",
+    "tools": [
+      "End mill",
+      "Ball end mill",
+      "Drill"
+    ]
+  },
+  {
+    "id": "P-033",
+    "family": "Desk tray",
+    "variant": "Media Dock",
+    "holes": 0,
+    "dimensions": [
+      206.0,
+      136.0,
+      30.0
+    ],
+    "area": 83300.845,
+    "volume": 274082.349,
+    "material": "ABS",
+    "fixture": "Vacuum table",
+    "tools": [
+      "Face mill",
+      "End mill",
+      "Ball end mill"
+    ]
+  },
+  {
+    "id": "P-034",
+    "family": "Phone stand",
+    "variant": "Honeycomb",
+    "holes": 14,
+    "dimensions": [
+      87.0,
+      88.0,
+      106.045
+    ],
+    "area": 36457.712,
+    "volume": 86092.47,
+    "material": "ABS",
+    "fixture": "Angle plate",
+    "tools": [
+      "End mill",
+      "Ball end mill",
+      "Drill"
+    ]
+  },
+  {
+    "id": "P-035",
+    "family": "Drawer pull",
+    "variant": "Scoop",
+    "holes": 0,
+    "dimensions": [
+      138.0,
+      34.0,
+      38.0
+    ],
+    "area": 20539.151,
+    "volume": 74421.919,
+    "material": "Aluminum 6061",
+    "fixture": "Soft jaws",
+    "tools": [
+      "Face mill",
+      "End mill",
+      "Drill"
+    ]
+  }
+]

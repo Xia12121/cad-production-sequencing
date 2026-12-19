@@ -1,0 +1,16 @@
+.DS_Store
+.venv*
+__pycache__/
+node_modules/
+build/
+*.zip
+!/Ordered-STEP.zip
+
+# Keep the two lightweight 1080p films, not local intermediate renders.
+/explanation.mp4
+/overview.mp4
+*.rendering.mp4
+/*.png
+*.pyc
+/result/
+/result-with-process/

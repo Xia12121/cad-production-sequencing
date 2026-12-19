@@ -1,0 +1,10 @@
+*.step -text
+*.mp4 binary
+*.wasm binary
+*.woff2 binary
+*.gif binary
+*.jpg binary
+*.zip binary
+demo.html linguist-generated=true
+samples/meshes.json linguist-generated=true
+vendor/** linguist-vendored

@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f8fb">
+<title>Production sequence</title>
+<style>
+@font-face{font-family:Inter;font-weight:100 900;src:url(data:font/woff2;base64,@@font@@) format("woff2");font-display:swap}
+@@src/app.css@@
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <span class="batchLabel">Input batch</span>
+    <div class="popup">
+      <button id="batch" aria-haspopup="true" aria-expanded="false"><span id="batchName">STEP demo</span><i data-icon="down"></i></button>
+      <div class="menu" id="batchMenu" hidden>
+        <button id="resetBatch"><i data-icon="reset"></i>Restore demo batch</button>
+        <button id="processBatch"><i data-icon="layers"></i>Demo with process data</button>
+        <button id="saveBatch"><i data-icon="file"></i>Save input CSV</button>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <button class="plain" id="help" aria-label="How it works"><i data-icon="help"></i><span>How it works</span></button>
+    <span class="divider"></span>
+    <button id="importButton"><i data-icon="upload"></i>Import<span class="wide"> parts</span></button>
+    <div class="popup">
+      <button id="exportButton" class="primary" aria-haspopup="true" aria-expanded="false"><i data-icon="download"></i>Export<span class="wide"> sequence</span><i data-icon="down"></i></button>
+      <div class="menu right" id="exportMenu" hidden>
+        <div class="menuHeading" id="exportLabel"></div>
+        <button id="exportZip"><i data-icon="box"></i>Numbered models ZIP</button>
+        <button id="exportCsv"><i data-icon="file"></i>Sequence CSV</button>
+        <button id="exportJson"><i data-icon="braces"></i>Plan &amp; settings JSON</button>
+      </div>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="heading">
+    <h1>Production sequence</h1>
+    <span id="batchStats"></span>
+    <div class="spacer"></div>
+    <button id="settings"><i data-icon="sliders"></i>Cost settings</button>
+    <button id="play"><i data-icon="play"></i>Play sequence</button>
+  </div>
+  <div class="card metrics" id="metrics"></div>
+  <div id="notice" hidden></div>
+  <div class="workspace">
+    <section class="card map">
+      <div class="sectionTitle">
+        <h2>Sequence map</h2>
+        <div class="viewControls">
+          <button class="icon" id="gridButton" title="Grid view" aria-label="Grid view" aria-pressed="true"><i data-icon="grid"></i></button>
+          <button class="icon" id="listButton" title="Table view" aria-label="Table view" aria-pressed="false"><i data-icon="list"></i></button>
+        </div>
+        <div class="spacer"></div>
+        <button class="plain" id="compareOrders" aria-haspopup="dialog" aria-label="Compare orders" title="Compare orders" hidden><i data-icon="chart"></i><span>Compare orders</span></button>
+        <div class="switch" aria-label="Order">
+          <button id="original" aria-pressed="true"><i data-icon="shuffle"></i>Original</button>
+          <button id="optimized" aria-pressed="false"><i data-icon="sort"></i>Optimized</button>
+        </div>
+      </div>
+      <div class="scroller" id="scroller">
+        <div id="grid" data-phase="original"></div>
+        <table hidden id="table">
+          <thead><tr><th>#</th><th>Part ID</th><th>Family</th><th>Material</th><th>Fixture</th><th>Setup</th><th>Cost</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div id="legend" aria-live="polite"></div>
+    </section>
+    <aside class="card" id="inspector">
+      <div class="sectionTitle">
+        <h2>Part details</h2>
+        <div class="spacer"></div>
+        <button class="icon" id="prev" title="Previous part (←)" aria-label="Previous part"><i data-icon="left"></i></button>
+        <span id="position"></span>
+        <button class="icon" id="next" title="Next part (→)" aria-label="Next part"><i data-icon="right"></i></button>
+      </div>
+      <div id="stageSlot">
+        <div id="stage">
+          <canvas id="model" aria-label="Drag to rotate. Scroll to zoom."></canvas>
+          <canvas id="modelTint" aria-hidden="true" hidden></canvas>
+          <canvas id="axes" aria-hidden="true"></canvas>
+          <div class="stageTools">
+            <button class="icon" id="resetView" aria-label="Reset view" title="Reset view"><i data-icon="reset"></i></button>
+            <button class="icon" id="expand" aria-label="Enlarge model" title="Enlarge model"><i data-icon="expand"></i></button>
+          </div>
+          <div id="viewerHint"><i data-icon="orbit"></i>Drag to rotate</div>
+          <span id="envelope" hidden>Bounding box</span>
+        </div>
+      </div>
+      <div id="partInfo"></div>
+      <div id="transition"></div>
+    </aside>
+  </div>
+  <footer><span>Single machine <b>·</b> Setup estimates only <b>·</b> <span id="rate"></span></span><span><i data-icon="lock"></i>Local processing</span></footer>
+</main>
+<dialog id="ordersDialog" aria-labelledby="ordersHeading">
+  <div class="dialogTitle"><h2 id="ordersHeading">Compare orders</h2><button class="icon close" aria-label="Close"><i data-icon="close"></i></button></div>
+  <p id="ordersIntro"></p>
+  <div id="profiles"></div>
+  <div id="edgeDetail" aria-live="polite"></div>
+  <p id="orderInsight"></p>
+</dialog>
+<dialog id="familyDialog">
+  <div class="dialogTitle"><h2 id="familyTitle"></h2><button class="icon close" aria-label="Close"><i data-icon="close"></i></button></div>
+  <p id="familyIntro"></p>
+  <div class="comparison">
+    <div class="product"><canvas id="referenceModel"></canvas><strong id="referenceName"></strong><span id="referenceId"></span></div>
+    <div class="pairRating"><strong id="pairRating"></strong><span>Similarity</span><button class="plain" id="swapPair" aria-label="Swap reference and comparison">⇄ Swap</button></div>
+    <div class="product"><canvas id="comparisonModel"></canvas><strong id="comparisonName"></strong><span id="comparisonId"></span></div>
+  </div>
+  <div class="comparisonHeader"><h3>Compare designs</h3><span id="compareHint"></span></div>
+  <div id="familyStrip"></div>
+  <div class="actions"><span id="familyBasis">Scores use shape and size only.</span><span class="spacer"></span><button id="locate" class="primary">Show in sequence<i data-icon="right"></i></button></div>
+</dialog>
+<dialog id="settingsDialog">
+  <div class="dialogTitle"><h2>Cost settings</h2><button class="icon close" aria-label="Close"><i data-icon="close"></i></button></div>
+  <p>Set the time each change adds between consecutive parts. The planner minimizes their total across one machine.</p>
+  <form id="costForm">
+    <div id="fields"></div>
+    <div class="actions"><button type="button" class="plain" id="defaults"><i data-icon="reset"></i>Defaults</button><div class="spacer"></div><button type="button" class="close">Cancel</button><button class="primary" type="submit">Recalculate</button></div>
+  </form>
+</dialog>
+<dialog id="importDialog">
+  <div class="dialogTitle"><h2>Import parts</h2><button class="icon close" aria-label="Close"><i data-icon="close"></i></button></div>
+  <p>Load 2–300 parts. Files stay in this browser. The new batch replaces the current view only after validation.</p>
+  <button class="drop" id="drop"><i data-icon="upload"></i><strong>Choose files or drop them here</strong><small>STEP, STP, STL, CSV or JSON</small></button>
+  <button class="folder" id="folderButton"><i data-icon="folder"></i>Choose STEP or EvolveCAD folder</button>
+  <input id="folder" type="file" webkitdirectory multiple hidden>
+  <input id="files" type="file" accept=".step,.stp,.stl,.csv,.json" multiple hidden>
+  <div id="progress" role="status" hidden></div>
+  <div class="guide">
+    <h3>EvolveCAD</h3><p>Select one run’s tasks folder. We use the final STEP named by each result.json and skip failed checks. Repeated attempts count once.</p>
+    <h3>3D models</h3>
+    <p>One job per file. STL units are assumed to be mm. Geometry alone can guide sequencing. To include setup changes, select a matching table with the models.</p>
+    <h3>Part table</h3>
+    <p>Use unique IDs and X, Y, Z dimensions in mm. Include material, fixture and tools when available. Without models, previews show bounding boxes. With models, IDs must match filenames without extensions.</p>
+  </div>
+  <div class="actions"><button id="template" class="plain"><i data-icon="download"></i>Example CSV</button><div class="spacer"></div><button class="close">Cancel</button></div>
+</dialog>
+<dialog id="helpDialog">
+  <div class="dialogTitle"><h2>How it works</h2><button class="icon close" aria-label="Close"><i data-icon="close"></i></button></div>
+  <div class="guide">
+    <h3>1. Compare the two orders</h3>
+    <p>Original shows the input order in silver. Select Optimized to move similar parts together. Read the numbered positions from left to right, then top to bottom. The STEP demo uses geometry alone to plan the sequence and independently group the shapes. Each group gets a color, then a family name if all its designs match. Select a family below the map to compare its designs.</p>
+    <h3>2. Inspect a changeover</h3>
+    <p>Select a part or play the sequence. Setup time includes changes in material and fixture, the fraction of tools that differ, and differences in shape and size. STEP models are measured from their surfaces. A process table may add family and hole counts. Unknown features are skipped.</p>
+    <h3>3. Adjust and export</h3>
+    <p>Calibrate the time estimates and hourly rate in Cost settings. The planner tries multiple starting jobs, then reverses sections to reduce setup time. The result is a heuristic. Export a numbered ZIP of the original models with the sequence in CSV and JSON.</p>
+    <div class="callout">STEP-only estimates use geometric differences as a proxy. Time and cost parameters are illustrative. Estimates cover transitions only. They exclude the first setup, machining time, deadlines and machine availability.</div>
+  </div>
+  <div class="actions"><button class="plain" id="credits">Software licenses</button><div class="spacer"></div><button class="primary close">Got it</button></div>
+</dialog>
+<dialog id="licenseDialog">
+  <div class="dialogTitle"><h2>Software licenses</h2><button class="icon close" aria-label="Close"><i data-icon="close"></i></button></div>
+  <p>Inter Variable · occt-import-js 0.0.23 · Open CASCADE</p>
+  <pre id="licenses">@@licenses@@</pre>
+</dialog>
+<dialog id="detailDialog">
+  <div class="dialogTitle"><h2 id="detailTitle"></h2><button class="icon close" aria-label="Close"><i data-icon="close"></i></button></div>
+  <div id="fullSlot"></div>
+</dialog>
+<dialog id="costDialog">
+  <div class="dialogTitle"><h2>Changeover breakdown</h2><button class="icon close" aria-label="Close"><i data-icon="close"></i></button></div>
+  <div id="breakdown"></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script id="steps" type="application/json">@@steps@@</script>
+<script id="demo" type="application/json">@@samples/demo.json@@</script>
+<script id="data" type="application/json">@@samples/batch.json@@</script>
+<script id="meshes" type="application/json">@@samples/meshes.json@@</script>
+<script id="worker" type="text/plain">@@worker@@</script>
+<script id="wasm" type="text/plain">@@wasm@@</script>
+<script>
+@@src/optimizer.js@@
+@@src/importer.js@@
+@@src/cad.js@@
+@@src/batch.js@@
+@@src/report.js@@
+@@src/groups.js@@
+@@src/viewer.js@@
+@@src/zip.js@@
+@@src/icons.js@@
+@@src/app.js@@
+</script>
+</body>
+</html>
