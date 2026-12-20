@@ -65,7 +65,7 @@ def build():
             return '\n'.join(p.name+'\n'+p.read_text() for p in sorted(VENDOR.glob('license.*.txt')))
         return (ROOT/name).read_text()
     html = re.sub(r'@@([\w./-]+)@@', fill, html)
-    output = 'demo.html'
+    output = 'planner.html'
     (ROOT/output).write_text(html)
     print('Built',output,'%.2f MB' % (len(html.encode()) / 1e6))
 
@@ -76,3 +76,5 @@ if __name__ == '__main__':
         import subprocess
         subprocess.run(['node',str(ROOT/'scripts/cache-step.js')],check=True)
     build()
+    from build_families import build as build_family_demo
+    build_family_demo()

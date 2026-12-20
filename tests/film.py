@@ -19,6 +19,11 @@ from direction import Film, STOP, COLOR, DURATION, project
 
 EXPLAIN='--explain' in sys.argv
 SHARE='--share' in sys.argv
+if __name__=='__main__' and '--sample35' not in sys.argv:
+    # Preserve the old single-cut command line while checking the current films.
+    cmd=[sys.executable,str(ROOT/'tests'/'families-film.py'),'--long' if EXPLAIN else '--short']
+    if not SHARE: cmd.append('--master')
+    sys.exit(subprocess.call(cmd))
 if EXPLAIN:
     from explain import Explained, LENGTH
     Film=Explained
@@ -28,6 +33,9 @@ if EXPLAIN:
 else:
     FILE='overview-1080p.mp4' if SHARE else 'overview.mp4'
 
+
+if '--sample35' in sys.argv:
+    FILE='build/film/sample35-'+FILE
 
 FPS=60
 W,H=384,216

@@ -8,3 +8,5 @@
 demo.html linguist-generated=true
 samples/meshes.json linguist-generated=true
 vendor/** linguist-vendored
+planner.html linguist-generated=true
+samples/eighty/meshes.json linguist-generated=true

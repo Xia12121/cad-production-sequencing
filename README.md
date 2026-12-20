@@ -1,142 +1,106 @@
 # From STEP files to a production sequence
 
-Which part should a machine make next? This demo compares **35 different STEP models** and finds an order that keeps similar parts together. In one batch, the machine changes product families **4 times instead of 25**. Across three batches, choosing where each batch starts saves another **3.70 estimated setup minutes**.
+**80 different designs. Five product families. Two rounds of sequencing.** Grouping the parts cuts family changes from 57 to 4. Reordering the 16 designs inside each family saves another **19.46 minutes of estimated setup**, even though the number of family changes stays at four.
 
-https://github.com/user-attachments/assets/d64d1e79-15a8-4e5a-89a0-df86b27b6a38
+https://github.com/user-attachments/assets/4a5d758d-6c5f-4c5e-a692-d0e1ad2ea88d
 
-[**Interactive demo · ZIP**](demo.zip?raw=true) · [**Three batches · 0:56**](#plan-several-batches) · [**How it works · 2:34**](explanation-1080p.mp4?raw=true) · [**Overview · 0:34**](overview-1080p.mp4?raw=true)
+[**Watch the full explanation · 3:04**](#how-it-works) · [**Download the overview · 0:54**](overview-1080p.mp4?raw=true) · [**Interactive demo · ZIP**](demo.zip?raw=true) · [**80-job CSV**](samples/eighty/sequence.csv) · [**Numbered STEP files**](samples/eighty/Ordered-STEP.zip?raw=true)
 
-All three 1080p films use on-screen explanations and instrumental music without narration.
+## Try both rounds
 
-## Try it in a browser
+1. Extract [demo.zip](demo.zip?raw=true) and open **demo.html** in a desktop browser. Everything runs offline.
+2. Select **Group by family**. The 80 silver models move into five rows. Once they settle, color identifies each family. The designs inside each row still follow their original file order.
+3. Select **Refine within families**. Watch each row change while the family order stays fixed. Select **Cup lids** to compare both orders side by side, or drag any design in the detail view to rotate it.
+4. Select **Export refined CSV** for the 80 jobs in production order. **Replay both rounds** returns to the mixed input and runs the complete animation.
 
-1. Download [demo.zip](demo.zip?raw=true), extract it and open **demo.html** in a desktop browser. It runs offline.
-2. Select **Optimized** to rearrange the parts. Choose **Cup lid** to inspect seven different designs.
-3. Open **Compare orders** and click a bar to see the two parts behind that changeover.
-4. For one batch, choose **Export sequence → Numbered models ZIP** to get the STEP files in production order, a [CSV](sequence.csv) and a JSON plan. [Download the sample output](Ordered-STEP.zip?raw=true).
-5. For repeated production, select **Plan batches**. Set **Search rounds** and **Batches** independently from 1 to 12. Select a round to inspect its order, then open **Connect batches** to compare schedules and export all jobs.
+![Silver STEP models group into five families. All five families then undergo a second round of sequencing.](docs/sequence.gif)
 
-## Plan several batches
-
-**What happens after job 35?** If the last part is a bottle, the machine can keep its setup by starting the next batch with the same bottle.
-
-https://github.com/user-attachments/assets/5b728a60-96b8-4333-b8c8-1355c1502a3d
-
-[Download the 56-second film](batches-1080p.mp4?raw=true) · [Inspect the 105-job sequence](samples/three-batches.csv) · [Follow the demo step by step](GUIDE.md#plan-batches)
-
-### Refine the order of 35 jobs
-
-Each **search round** tries to lower the setup estimate for the same 35 jobs. The planner keeps the best order it has found. It tries different starting parts, reverses sections of the order, then tests moving one job at a time.
-
-| Estimated setup | Input | Round 1 | Round 2 | Round 3 | Round 4 | Round 5 | Round 6 |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Minutes per batch | 56.96 | 23.92 | 23.13 | 22.73 | 22.45 | **21.81** | **21.81** |
-
-Round 6 finds no further saving. More rounds can help on other inputs, but the search does not guarantee a global minimum.
-
-### Connect three batches to make 105 jobs
-
-Each **production batch** adds another 35 jobs. The planner counts 34 changes within each batch plus the two joins between batches, for **104 transitions** in total.
-
-$$
-T_{\text{total}} = T_{\text{within batches}} + t(35,36) + t(70,71)
-$$
-
-Here $t(i,j)$ is the estimated setup time from job $i$ to job $j$. Repeating the best order creates two bottle-to-drawer-pull changes. Running the middle batch backwards makes jobs 35 and 36 the same bottle, then jobs 70 and 71 the same drawer pull. All four jobs still run.
-
-![Three rows run forward, reverse and forward. The first join keeps bottle P-019 on both sides.](docs/connected.png)
-
-| Plan for 105 jobs | Family changes | Setup at both joins | Total estimated setup |
+| Same 80 jobs | Family changes | Mean match between neighbors | Estimated setup |
 |---|---:|---:|---:|
-| Original file order three times | 75 | 2.17 min | 173.05 min |
-| Repeat the best single-batch order | 14 | 3.70 min | 69.14 min |
-| **Forward → reverse → forward** | **12** | **0.00 min** | **65.44 min** |
+| File order | 57 | 74.26% | 122.02 min |
+| Round 1 · Group by family | 4 | 88.39% | 55.02 min |
+| **Round 2 · Refine within each family** | **4** | **92.50%** | **35.56 min** |
 
-The extra **3.70 minutes** assume symmetric setup times and no mandatory reset between identical jobs. The figures are estimates for synthetic parts on one machine. They exclude machining time.
-
-For batches with different contents, the [planner](src/runs.js) compares forward and reverse orders from every round. It uses [dynamic programming](ALGORITHM.md#search-rounds-and-batch-boundaries) to find the least costly combination among these candidates while keeping the requested batch order.
-
-## What changes when we reorder the same parts?
-
-![35 silver STEP models move from file order into production order. After they settle, five colors reveal the groups.](docs/sequence.gif)
-
-The models stay silver until the last one lands. Each color then marks one continuous run of related designs.
-
-| Production order | Family changes | Mean match between neighbors | Estimated setup |
-|:---|---:|---:|---:|
-| Original file order | 25 | 72.08% | 56.96 min |
-| Group similar parts and preserve file order inside each group | 4 | 86.79% | 26.95 min |
-| Always take the nearest unused part, starting at P-001 | 5 | 88.28% | 23.92 min |
-| **Try all 35 starts and refine with 2-opt** | **4** | **89.31%** | **21.81 min** |
-
-**Why does the order inside a group matter?** The second and fourth plans both change families four times. The fourth saves another **5.14 estimated minutes** because it also chooses which designs sit next to each other.
-
-> The 35 STEP models are synthetic. The **61.7% reduction** is a comparison of setup estimates under the same scoring rule. Actual shop savings require measured changeover times.
+The second round lowers estimated setup by **35.4% relative to grouping alone**. At the example rate of USD 90 per hour, that is USD 29.19 per 80-job run. These figures compare a model of changeovers on one machine. The [STEP files](samples/eighty/step) are synthetic. Actual savings require measured setup times and shop validation.
 
 ## How it works
 
-### 1. Measure how closely two parts match
+https://github.com/user-attachments/assets/bba5f219-aafa-4e6d-8cd3-5abcff898c67
 
-The [STEP reader](src/cad.js) converts each surface to triangles. The [geometry code](src/optimizer.js) extracts 21 shape features, surface area and volume. Each part has 34 possible neighbors. Counting each pair once gives **35 × 34 ÷ 2 = 595 comparisons**.
+[Download the full explanation](explanation-1080p.mp4?raw=true) · [Film chapters and demo guide](GUIDE.md#present-the-demo) · [Equations and implementation](ALGORITHM.md#worked-example-from-the-film)
 
-![A carry loop lid and a flip top lid. Shape contributes 57.22 points, size 24.35 and compactness 14.47.](docs/lid-comparison.jpg)
+The animation uses the same meshes, pairwise costs and production order as the interactive demo. Both cuts have on-screen explanations, instrumental music and no narration. **Round 1 begins at 1:29. Round 2 begins at 1:41. All five family sequences play from 2:04.**
 
-The carry loop and flip top look different from above, but both fit a 90 mm opening. Their mesh measurements produce a **96.04% match**. The algorithm uses the geometry without reading their product names.
+### Measure the differences between two designs
 
-- **Shape** counts for 60%. It compares how surface area and surface directions are distributed.
-- **Size** counts for 25%. It uses the square root of surface area.
-- **Compactness** counts for 15%. It uses volume divided by size cubed.
+The [STEP reader](src/cad.js) converts surfaces to triangles. The [feature extractor](src/optimizer.js) measures 21 shape features, surface area and volume. With 80 parts, there are `80 × 79 ÷ 2 = 3,160` unique pairs.
 
-### 2. Find groups without naming them in advance
+![The carry loop and flip top differ above the same 90 mm opening. Their weighted geometric match is 96.04%.](docs/lid-comparison.jpg)
 
-The [clustering code](src/groups.js) starts with one group per part. It compares the geometry gap with the difference between the three sorted dimensions of the bounding boxes. Geometry carries twice the weight.
+For the carry loop lid P-004 and the flip top P-007, the shape match contributes 57.22 points, size contributes 24.35 and compactness contributes 14.47. Their total is **96.04%**. Shape carries 60% of the weight, size 25% and compactness 15%. Size is the square root of surface area. Compactness is volume divided by size cubed.
 
-$$
-d = \frac{2\times\text{geometry gap}+\text{box gap}}{3}
-$$
-
-The two lids have a geometry gap of **3.96%** and a box gap of **0.68%**. Their combined distance is about **2.9%**, the smallest of the 595 pairs. They merge first.
-
-Now consider the angled straw lid. Its distance to the carry loop is 4.67%, and its distance to the flip top is 3.79%. **Average linkage** takes the mean of all cross-group distances. Here that gives **(4.67% + 3.79%) ÷ 2 = 4.23%**. The straw lid joins the pair when this becomes the smallest remaining average.
-
-![The clustering tree compares two through eight groups. Five groups have the highest mean silhouette score, 0.578.](docs/clustering.jpg)
-
-**Why five groups?** For each possible cut, the silhouette score compares how close each part is to its own group and to the nearest other group. Tighter groups with clearer separation score higher. Five groups give the highest average in this batch, **0.578**.
-
-### 3. Choose the manufacturing order
-
-Clustering describes which parts belong together. The [sequence optimizer](src/optimizer.js) uses the pairwise setup estimates directly, so it can search across all parts without locking in the clusters.
-
-For this demo a 0% match costs six minutes of setup, and a perfect match costs zero. For the two lids, a 96.04% match leaves a 3.96% gap.
+The demo assumes a six-minute setup at a 0% match. For these lids, that gives about **14 seconds**.
 
 $$
-\text{Setup time} = 6\text{ min} \times (1 - 0.9604) \approx 14\text{ seconds}
+t(i,j)=6\,\text{min}\times(1-S_{ij})=6\,\text{min}\times(1-0.9604)
 $$
 
-The planner tries each part as the starting job. At each step it adds the unused part with the shortest setup time. It then tries reversing sections of each candidate order and the original input. This refinement is called **2-opt**.
+### Round 1 · Which designs belong together?
 
-| One reversal in the original order | Jobs in positions 04–08 | Total setup for all 35 jobs |
+[Average-linkage hierarchical clustering](src/groups.js) starts with one group per model. It combines the geometric gap with a comparison of the three sorted bounding-box dimensions. The closest two groups merge, then the planner recomputes their distance to each other group as the mean across all pairs.
+
+$$
+d(i,j)=\frac{2(1-S_{ij})+\text{box gap}_{ij}}{3}
+$$
+
+The two lids have a geometry gap of 3.96% and a box gap of 0.68%. Their clustering distance is about 2.9%. The angled straw lid has distances of 4.67% and 3.79% to these two lids, giving an average of **4.23%**.
+
+![The tree of 80 designs. Five groups give the highest average silhouette score.](docs/clustering.jpg)
+
+For each candidate cut, the **silhouette score** compares each design's fit with its own group and its nearest other group. Five groups give the highest average score, **0.635**. This sample produces 16 designs per group without a size constraint. The reference labels name the groups after clustering. The demo fixes the order of the five families for both rounds.
+
+### Round 2 · Which part should come next inside a family?
+
+The [family planner](src/family-refine.js) tries all 16 starting designs for each family. It builds a route by repeatedly choosing the unused design with the lowest setup time. It then tests reversing sections of the order, a move called **2-opt**. It also refines the original order.
+
+![Sixteen different cup lids in the refined order. Estimated setup inside this family falls from 10.46 to 6.97 minutes.](docs/lids.jpg)
+
+In the film, the planner reverses three lids. The two links inside the reversed section cost the same in either direction. Only the links at the ends change.
+
+| Cup lid example | Five consecutive jobs | Setup for all 16 lids |
 |---|---|---:|
-| Before | 004 → 005 → 006 → 007 → 008 | 56.96 min |
-| After | 004 → 007 → 006 → 005 → 008 | 53.57 min |
+| Before | 066 → 074 → 075 → 077 → 078 | 10.46 min |
+| After one reversal | 066 → 077 → 075 → 074 → 078 | 10.01 min |
+| After the full search | [See jobs 17–32](samples/eighty/sequence.csv) | **6.97 min** |
 
-Because the costs are symmetric, the two internal links have the same cost in reverse. Only the two outer links change. That one move saves **3.39 estimated minutes**. The planner adds up the times of all 34 transitions and keeps the lowest total it finds. This search does not guarantee a global optimum.
+The planner compares the original and refined routes in both directions. Dynamic programming picks the lowest total among those candidates, including the **four transitions between families**. The search keeps all 80 designs, makes each once and does not guarantee a global optimum.
 
-![The seven lid designs occupy positions 08 to 14, from the sip rim through the twist grip.](docs/lids.jpg)
+| Production positions | Family | After grouping | After refinement |
+|---|---|---:|---:|
+| 01–16 | Drawer pulls | 10.52 min | 6.30 min |
+| 17–32 | Cup lids | 10.46 min | 6.97 min |
+| 33–48 | Phone stands | 8.15 min | 4.59 min |
+| 49–64 | Desk trays | 7.28 min | 4.49 min |
+| 65–80 | Bottles | 11.25 min | 6.80 min |
+| 4 transitions | Between families | 7.36 min | 6.40 min |
+| **79 transitions** | **Total** | **55.02 min** | **35.56 min** |
+
+Totals use unrounded scores. The model excludes initial setup, machining time, deadlines and capacity constraints.
 
 ## Reproduce the result
 
-Use Node.js 20 or newer from the repository root. The command-line planner and unit tests have no installation step.
+Run from the repository root with Node.js 20 or later. The CLI and unit tests need no package installation.
 
 ```sh
-node sequence.js samples/step --out result --copy-step
-node sequence.js samples/step --rounds 6 --batches 3 --out three-batches --copy-step
-node scripts/evaluate.js
+node sequence.js samples/eighty/step --families \
+  --family-order P-001,P-004,P-009,P-002,P-012 --copy-step --out family-plan
 node --test tests/*.test.js
 ```
 
-The first command creates `result/sequence.csv`, `result/plan.json` and a numbered `result/ordered/` folder. The second exports the 105-job example. To run your own batch, replace `samples/step` with a folder of STEP or STP files, or use **Import parts** in the browser. To plan several different inputs, [supply each additional folder with `--next`](GUIDE.md#search-rounds-and-consecutive-batches).
+Each ID in `--family-order` identifies a group by one of its members. It leaves the choice of starting job open. The command produces `family-plan/sequence.csv`, `family-plan/plan.json` and `family-plan/ordered/`. The [bundled export](samples/eighty/Ordered-STEP.zip?raw=true) also includes the synthetic design names.
 
-For a real machine, add measured material, fixture and tool-change costs and validate the proposed order with the shop. The model covers one machine and omits cutting times, deadlines and precedence constraints.
+For your own files, run `node sequence.js path/to/step --families --copy-step --out my-plan`. Omitting `--family-order` uses the order in which groups first appear. An optional [process table](GUIDE.md) can supply known family assignments.
 
-[Import formats and demo guide](GUIDE.md) · [Equations and benchmark over 30 shuffles](ALGORITHM.md) · [Rebuild the animation](GUIDE.md#rebuild-the-film) · [Third-party credits](GUIDE.md#files-and-credits)
+The companion **planner.html** in the same ZIP supports [STEP imports](GUIDE.md#use-a-new-batch), the original 35-part benchmark, cost settings and [continuous production across batches](GUIDE.md#plan-batches). Those tools can be used separately from the 80-part demonstration.
+
+[Rebuild the animation](GUIDE.md#rebuild-the-film) · [Technical notes](ALGORITHM.md) · [Third-party credits](GUIDE.md#files-and-credits)

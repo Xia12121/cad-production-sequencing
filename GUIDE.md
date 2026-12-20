@@ -1,30 +1,38 @@
 # Demo and developer guide
 
-An offline, single-machine sequencing demo. It reads CAD models, measures geometric similarity and searches for a manufacturing order with a low total changeover score. The demo includes 35 synthetic STEP models from five product families.
+The two-round demonstration starts with **80 unique synthetic STEP designs**. The companion planner also accepts imported CAD files and includes the earlier 35-design benchmark. Both HTML files run offline.
 
 ## Present the demo
 
-Play the [2 minute 34 second walkthrough](explanation-1080p.mp4?raw=true). English labels, animated formulas and worked examples carry the explanation. The only audio is instrumental music. All the steps are visible with the sound off.
+Play the [3 minute 4 second walkthrough](explanation-1080p.mp4?raw=true) or the [54-second overview](overview-1080p.mp4?raw=true). Both films use English labels, instrumental music and no narration. The [worked example](ALGORITHM.md#worked-example-from-the-film) shows the calculations.
 
-| Time | What to watch |
+| Time in the walkthrough | What to watch |
 |---|---|
-| 0:00–0:11 | Count 595 unique pairs from 35 STEP models. |
-| 0:11–0:18 | Measure surface area, volume and 21 shape features from a triangle mesh. |
-| 0:18–0:33 | Multiply three match scores by their weights. Add the points to get a 96.04% match. |
-| 0:33–0:43 | Convert the 3.96% gap into about 14 seconds of estimated setup. |
-| 0:43–0:57 | Compare three outer dimensions and combine the result with the geometry gap. |
-| 0:57–1:08.5 | Average two distances to decide when the straw lid joins the pair. |
-| 1:08.5–1:19 | Score how well the carry loop fits with the other six lids. |
-| 1:19–1:29 | Compare cuts from two to eight groups. Five has the highest mean silhouette score. |
-| 1:29–1:38.5 | Build a nearest neighbor order from every possible starting part. |
-| 1:38.5–1:51.5 | Reverse three jobs and subtract the new setup times from the old ones. |
-| 1:51.5–2:00 | Add the 34 changeover times for one order. |
-| 2:00–2:12 | Compare four orders. The last saves 5.14 illustrative minutes over grouping alone. |
-| 2:12–2:34 | Watch all 35 models move into production order before the five groups gain color. |
+| 0:00–0:11 | Count 3,160 unique pairs of 80 STEP designs. |
+| 0:11–0:18 | Measure surface area, volume and 21 features of a triangular mesh. |
+| 0:18–0:33 | Weight three partial matches to get a 96.04% similarity. |
+| 0:33–0:43 | Convert the 3.96% gap to about 14 seconds of estimated setup. |
+| 0:43–0:57 | Combine geometric and bounding-box distances. |
+| 0:57–1:08.5 | Average distances from the straw lid to a pair of lids. |
+| 1:08.5–1:19 | Compare the carry loop with 15 other lids and the nearest other family. |
+| 1:19–1:29 | Select the five-group cut with the highest mean silhouette score. |
+| 1:29–1:41 | **Round 1.** Group similar models, then reveal the five family colors. |
+| 1:41–1:51 | **Round 2.** Compare starting jobs within the cup lid family. |
+| 1:51–2:04 | Reverse three jobs and compare the two links that changed. |
+| 2:04–2:34 | Watch all five families reorder independently, six seconds each. |
+| 2:34–2:44 | Read the production sequence from positions 01 through 80. |
+| 2:44–2:54 | Compare the 79 transitions for all three orders. |
+| 2:54–3:04 | See all 16 finished lids and the final setup estimate. |
 
-The [worked example](ALGORITHM.md#worked-example-from-the-film) explains each calculation. For a quicker overview, watch the [34-second film](overview-1080p.mp4?raw=true). Both films use the same synthetic STEP meshes and final sequence as the live demo.
+Extract [demo.zip](demo.zip?raw=true) and open **demo.html**. Select **Group by family**, then **Refine within families**. Choose any row to compare both orders or any part to inspect its incoming setup. Drag a model to rotate it. **Export refined CSV** writes one row per job. **Replay both rounds** returns to the mixed input before moving through the two stages. With reduced motion enabled, switching is immediate.
 
-Extract [demo.zip](demo.zip?raw=true) or use the copy of **demo.html** at the repository root. Open **demo.html** in a recent desktop browser. The file works offline without a server. Chrome was used for the end-to-end tests.
+The film and browser use the same [80 STEP files](samples/eighty/step). The [sample CSV](samples/eighty/sequence.csv) includes paths to the [ordered model copies](samples/eighty/Ordered-STEP.zip?raw=true). Its 79 setup values cover 75 transitions within families and four between them. For independent groups of other sizes, use the command-line planner below.
+
+![80 numbered jobs in five rows with before and after estimates](docs/family-order.jpg)
+
+## Import and batch planner
+
+Open **planner.html** from the same ZIP or follow **Open STEP import and batch planner** from the main demo. This companion app supports the original 35-design example, local imports, cost adjustments and repeated production. The rest of this section describes that smaller benchmark.
 
 Select **Compare orders** on the 35-model STEP demo to compare four plans. The common bar scale lets you see how much each transition contributes. Select a bar to inspect the pair. Close the comparison to return to the production sequence.
 
@@ -53,7 +61,7 @@ The browser repeats the current input batch, including any imported process data
 
 ## Designs in the sample
 
-The optimized order places each family in one uninterrupted run. The numbers below are **positions**, independent of the anonymous P-001 to P-035 file IDs.
+In the 35-design companion sample, the optimized order places each family in one uninterrupted run. The numbers below are **positions**, independent of the anonymous P-001 to P-035 file IDs.
 
 | Positions | Family | Design variations |
 |---|---|---|
@@ -110,6 +118,21 @@ When models are supplied their measured geometry takes priority. Volume is left 
 
 ## Run from code
 
+### Refine within families
+
+Use Node.js 20 or newer. The following reproduces the two-round animation from raw STEP files.
+
+```sh
+node sequence.js samples/eighty/step --families --family-order P-001,P-004,P-009,P-002,P-012 --copy-step --out family-plan
+```
+
+- `--families` groups by geometry or uses the `family` column of an optional process table. Supply a family for every job or leave the field empty for all jobs.
+- `--family-order` sets the order of the groups using one ID in each group. A representative identifies a family without prescribing a first job. Omit this option to use each group's first appearance.
+- The planner groups the inputs in file order, refines each group and counts the transitions between groups. The `families` field of `plan.json` records both stages and each family's before and after values. The raw STEP command uses neutral group names. The downloadable sample adds reference names for readability.
+- Use family sequencing separately from the `--rounds`, `--batches` and `--next` options for continuous production. Those options run the unrestricted search in each batch.
+
+### Unrestricted search
+
 Node.js 20+ is recommended. The CLI and tests need no package installation. Run from the extracted project directory with a fresh output path.
 
 ```sh
@@ -160,10 +183,18 @@ Run `node --test tests/rounds.test.js tests/runs.test.js tests/runs-cli.test.js`
 
 ## Rebuild
 
-- Run `python3 scripts/build.py` to bundle source, sample caches, original synthetic STEP files and the vendored reader into demo.html. Python 3.9+ is sufficient. To package just the offline demo for download, run `python3 -m zipfile -c demo.zip demo.html`.
-- To refresh the demo from the 35 included STEP files, run `node scripts/cache-step.js` first. It uses the same tessellation and feature code as an import.
-- To regenerate the synthetic solids from scratch, install CadQuery 2.6.1 under Python 3.12, run `python scripts/generate_parts.py`, then `python scripts/build.py --geometry`. This recreates the synthetic sample assets.
-- The optional browser tests use Playwright Core and a local Google Chrome installation. Run `node tests/browser.cjs` and `node tests/runs-browser.cjs` with playwright-core on the Node module path. They exercise bundled synthetic data.
+Run these commands from the repository root to refresh geometry caches, both HTML apps, the offline ZIP, the 80-job CSV and its numbered STEP archive. Omit the first two commands when using the supplied caches.
+
+```sh
+node scripts/cache-step.js
+node scripts/cache-step.js --eighty
+python3 scripts/build.py
+python3 scripts/package_families.py
+```
+
+To generate the CAD models again, use Python 3.12 and CadQuery 2.6.1. Run `python scripts/generate_parts.py`, then `python scripts/build.py --geometry` for the original 35. Run `python scripts/generate_eighty.py` to keep those 35 designs and add 45 different parts. Refresh both caches and rebuild as above. The generator verifies each new solid before and after STEP export.
+
+Run `node --test tests/*.test.js` for the Node.js checks. Browser tests require Playwright Core and a local Chrome installation. Run `node tests/families-browser.cjs`, `node tests/browser.cjs` and `node tests/runs-browser.cjs` with playwright-core on the Node module path.
 
 ## Rebuild the film
 
@@ -173,23 +204,19 @@ The 1080p MP4 files in the repository need only a video player. The following in
 python3.12 -m venv .venv-film
 .venv-film/bin/python -m pip install -r scripts/film/requirements.txt
 .venv-film/bin/python scripts/film/render.py
-.venv-film/bin/python tests/film.py
 .venv-film/bin/python scripts/film/share.py
-.venv-film/bin/python tests/film.py --share
 .venv-film/bin/python scripts/film/preview.py
 .venv-film/bin/python scripts/film/render.py --explain
-.venv-film/bin/python tests/film.py --explain
 .venv-film/bin/python scripts/film/share.py --explain
-.venv-film/bin/python tests/film.py --explain --share
+.venv-film/bin/python tests/families-film.py --master
+.venv-film/bin/python tests/families-film.py
 ```
 
-The longer film also requires Node.js. It calls `scripts/film/trace.cjs` to replay the planner and verify the candidate costs and selected sequence. The clustering trace in `scripts/film/group_trace.cjs` verifies the tree, cut scores and memberships. The original instrumental soundtrack comes from `scripts/method_score.py`. The film tests check every second of the audio against the stereo score.
+Both films use Node.js to read the CAD feature and grouping traces. The renderer loads meshes from `samples/eighty/meshes.json`. The [family trace](scripts/film/family_trace.cjs) runs the same planner as the browser. The [instrumental score](scripts/family_score.py) extends the original arrangements. The film tests check the audio against these stereo tracks, compare the on-screen figures with the current plan and verify the timing of the color reveal.
 
-The default output is a 2560 × 1440 H.264 film at 60 fps with 48 kHz AAC stereo. The renderer reads `sequence.csv` and the triangulated geometry from `samples/meshes.json`. Product dimensions are scaled uniformly per model to keep the silhouettes legible. In the grid and the matched lid comparison the lids share a scale. Some individual explanatory shots reframe the objects. This storyboard is specific to the synthetic sample. Use the HTML app or CLI for arbitrary imports.
+The default output is 2560 × 1440 H.264 at 60 fps with 48 kHz AAC stereo. Each part keeps its proportions. The camera reframes parts in the worked examples. The synthetic storyboard assumes five families of 16. Use the CLI for arbitrary partitions. Append `--width 960 --ss 1 --samples 3 --fps 30 --output build/preview.mp4` for a quick preview or `--still 22.5 --output build/groups.png` for one still. Set `FFMPEG` to use another FFmpeg executable with libx264 and AAC.
 
-For a quick preview, append `--width 960 --ss 1 --samples 3 --fps 30 --output build/preview.mp4` to the render command. To render one still, append `--still 22.5 --output build/groups.png`. Set `FFMPEG` to use an alternative FFmpeg executable with libx264 and AAC. The short film uses music from `scripts/film_score.py` and both scores are cached in `build/film/`.
-
-The 3D paths in `scripts/film_motion.py` animate an already computed production order. All 35 models reach their final positions at 18 seconds in the short film and 138 seconds in the explanation. After one second in silver, five color waves mark the contiguous runs. The last frame uses the same illustrative changeover model as the browser.
+[Motion planning](scripts/film_motion.py) supplies smooth 3D paths. The models complete the first pass at 18.6 seconds in the short film and 95.6 seconds in the explanation. A wave of color starts 0.6 seconds later. Each family then gets its own second pass.
 
 To render and check the separate 56-second film, use the same Python environment and Node.js. The renderer reads the six-round, three-batch result from `src/runs.js`.
 
@@ -200,7 +227,7 @@ To render and check the separate 56-second film, use the same Python environment
 
 ## Files and credits
 
-The planner is in [src/optimizer.js](src/optimizer.js). [src/groups.js](src/groups.js) groups unlabeled imports for display. [src/cad.js](src/cad.js), [src/importer.js](src/importer.js) and [src/batch.js](src/batch.js) prepare the inputs. [src/report.js](src/report.js) and [src/zip.js](src/zip.js) produce the sequence and archive. [sequence.js](sequence.js) is the command-line entry point.
+The two-round demo uses [src/family-refine.js](src/family-refine.js) with [src/families.js](src/families.js). The shared sequence optimizer is in [src/optimizer.js](src/optimizer.js). [src/groups.js](src/groups.js) groups unlabeled imports for display. [src/cad.js](src/cad.js), [src/importer.js](src/importer.js) and [src/batch.js](src/batch.js) prepare the inputs. [src/report.js](src/report.js) and [src/zip.js](src/zip.js) produce the sequence and archive. [sequence.js](sequence.js) is the command-line entry point.
 
 [src/runs.js](src/runs.js) connects the batches and builds the multi-batch reports. [src/runs-panel.js](src/runs-panel.js) presents the round history, the joins and the connected exports in the browser.
 

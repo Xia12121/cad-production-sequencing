@@ -1,10 +1,10 @@
 # How to sequence CAD models for one machine
 
-The planner orders jobs on one machine. Each part appears once per batch. The objective is to minimize the sum of estimated changeover times across adjacent jobs. One batch of 35 parts has 34 transitions. Each additional batch adds one transition from the previous batch plus its own internal transitions. There is no initial setup or return to the first job.
+The planner orders jobs on one machine. Each part appears once per batch. The objective is to minimize the sum of estimated changeover times across adjacent jobs. One batch of 80 parts has 79 transitions. Each additional batch adds one transition from the previous batch plus its own internal transitions. There is no initial setup or return to the first job.
 
 ## Worked example from the film
 
-**How do 35 files become 595 comparisons?** Each part has 34 possible partners. Switching A to B has the same score as switching B to A, so the planner needs only `35 × 34 ÷ 2 = 595` distinct comparisons.
+**How do 80 files become 3,160 comparisons?** Each part has 79 possible partners. Switching A to B has the same score as switching B to A, so the planner needs only `80 × 79 ÷ 2 = 3,160` distinct comparisons.
 
 **Why put the flip top next to the carry loop?** The two STEP meshes share similar dimensions and surface distributions despite their different top features. Their common 90 mm socket is visible in the film. The algorithm uses the measured surfaces directly. Multiply each match by its weight to get points out of 100.
 
@@ -16,42 +16,62 @@ The planner orders jobs on one machine. Each part appears once per batch. The ob
 
 Adding `57.22 + 24.35 + 14.47` gives **96.04 points out of 100**. All examples round for display. The planner uses the full precision of each feature.
 
-**What does that mean for setup?** In this demo, a perfect match takes zero setup time and a 0% match takes six minutes. A 96.04% match leaves a 3.96% gap. Multiplying six minutes by that gap gives about 0.24 minutes, or **14 seconds**. Of the 34 possible next parts after P-004, P-007 scores the lowest under this assumption. A production deployment would need measured times to calibrate the model.
+**What does that mean for setup?** In this demo, a perfect match takes zero setup time and a 0% match takes six minutes. A 96.04% match leaves a 3.96% gap. Multiplying six minutes by that gap gives about 0.24 minutes, or **14 seconds**. Of the 79 possible next parts after P-004, P-007 scores the lowest under this assumption. A production deployment would need measured times to calibrate the model.
 
 **How do three lids form a cluster?** For shape similarity `S` between 0 and 1, take the geometry difference `1 − S`. To estimate the relative difference in bounding boxes, sort each part’s three lengths, compare corresponding lengths with `|x − y| / max(x,y)` and average the three results. Call that average `B`.
 
 Two sides of both bounding boxes measure 94 mm. The two heights differ by `(54.10 − 52.99) ÷ 54.10 ≈ 2.05%`. The mean box gap is `(0% + 0% + 2.05%) ÷ 3 ≈ 0.68%`. Give the geometry gap twice the weight of this box gap.
 
-The clustering distance is `d = [2 × (1 − S) + B] / 3`. For the carry loop and flip top, this gives `(2 × 0.03955 + 0.00683) / 3 ≈ 0.02864`. This value, shown as 2.9% in the film, is the smallest of all 595 distances, so those two pieces merge first.
+The clustering distance is `d = [2 × (1 − S) + B] / 3`. For the carry loop and flip top, this gives `(2 × 0.03955 + 0.00683) / 3 ≈ 0.02864`. The film rounds this distance to 2.9%. This pair merges at step 7 of the 79 merges.
 
-The angled straw lid is 0.04670 from the carry loop and 0.03790 from the flip top. Its average distance to the new cluster is `(0.04670 + 0.03790) / 2 = 0.04230`. Other pairs in the batch merge in between. At the fourth merge this is the smallest average, so the three lids become one cluster. In general, average linkage compares the mean of *every* cross-group pair.
+The angled straw lid is 0.04670 from the carry loop and 0.03790 from the flip top. Its average distance to the new cluster is `(0.04670 + 0.03790) / 2 = 0.04230`. Other pairs in the batch merge in between. At the 17th merge this is the smallest average, so the three lids become one cluster. In general, average linkage compares the mean of *every* cross-group pair.
 
 **Why five groups?** For part i, let a be its mean distance to other members of its own group. Let b be its smallest mean distance to another group. Its silhouette is `(b − a) / max(a,b)`. A singleton scores zero. A higher score indicates a better fit.
 
-At the five-group cut, P-004 has a mean distance of 10.79% to the six other lids. Its nearest other group is the seven phone stands, at 19.30% on average. The lid scores `(19.30% − 10.79%) ÷ 19.30% ≈ 0.441`. Repeat this for each part. Average all 35 scores to evaluate the cut. The five-group average is **0.578**.
+At the five-group cut, P-004 has a mean distance of 9.74% to the 15 other lids. Its nearest other group is the 16 phone stands, at 19.53% on average. The lid scores `(19.53% − 9.74%) ÷ 19.53% ≈ 0.501`. Repeat this for each part. Average all 80 scores to evaluate the cut. The five-group average is **0.635**.
 
 | Groups | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Mean silhouette | 0.356 | 0.460 | 0.567 | **0.578** | 0.551 | 0.500 | 0.452 |
+| Mean silhouette | 0.378 | 0.483 | 0.597 | **0.635** | 0.612 | 0.555 | 0.478 |
 
-Run `node scripts/film/group_trace.cjs` to inspect all 34 merges and the individual silhouette scores. The default sequencing objective uses the geometric transition score directly, independently of these clusters.
+Run `node scripts/film/group_trace.cjs --eighty` to see every merge and silhouette score. [The clusterer](src/groups.js) uses only geometric cues. The browser checks that the recovered memberships match the reference labels, then uses those names for display and a fixed family order for the two rounds. This sample recovers all five families without using the labeled fallback. The CLI accepts one representative job ID per group to prescribe the same group order without supplying labels.
 
-**Why refine the order?** The locally cheapest next job can make later transitions expensive. The planner tries each of the 35 starting jobs, then refines those greedy candidates and the original order. The film illustrates the first reversal on the original input.
+### How the second round works
 
-| Order | Jobs in positions 04–08 | Full sequence estimate |
+The first round fixes the membership and order of the five families while preserving the file order inside each one. Each family contributes 15 internal transitions. Four more transitions connect the last part of a family to the first of the following family.
+
+For each family of 16, [the optimizer](src/optimizer.js) tries each starting job. It repeatedly appends the nearest unused design. For the cup lids, the film shows three examples. Starting from P-004 yields 8.01 estimated minutes. P-054 yields 7.80, and P-078 yields 7.63. Each estimate includes all 16 lids. Each greedy path and the file order then undergo a 2-opt search. At each step the search reverses the section that saves the most time until no tested reversal improves the score or the iteration limit is reached.
+
+**Why can a reversal save time?** Assume the setup cost is symmetric. In the five-lid example, reversing the middle three jobs changes the two links at the ends. Each link inside the reversed section keeps its cost.
+
+| Order | Last five lids in this example | Setup for 16 lids |
 |---|---|---:|
-| Input | 004 → 005 → 006 → 007 → 008 | 56.96 min |
-| After one reversal | 004 → 007 → 006 → 005 → 008 | 53.57 min |
+| File order | 066 → 074 → 075 → 077 → 078 | 10.46 min |
+| One illustrative 2-opt move | 066 → 077 → 075 → 074 → 078 | 10.01 min |
 
-The internal links run in reverse at the same cost because the distance is symmetric. Only the two links to the outside jobs change. Their combined score falls from 4.3267 to 0.9346 minutes. This first move saves 3.39 illustrative minutes.
+The boundary costs fall from `0.3935 + 1.1451` to `0.3216 + 0.7672` minutes. This example selects a three-job reversal for clarity. The actual search considers all lengths. Its winning route takes **6.97 estimated minutes** for the 16 lids.
 
-**How is the final order selected?** Each refined candidate is scored across 34 transitions. The winning candidate started its greedy search at P-019 and improved from 23.46 to 21.81 illustrative minutes. The implementation displays the equivalent reverse direction starting at P-005, which has the same total. The numbered export contains `010_P-004.step` followed by `011_P-007.step`. Family labels are applied for display after sequencing. This is the best order found by the heuristic.
+**How are the families joined?** [The second pass](src/family-refine.js) keeps the best internal order and the file order for each family, considers both directions and drops any internally worse option. For a possible order $r$ in family $k$, let $W(r)$ be its internal time and $D_k(r)$ the best cumulative time through that family ending with this order. Start with $D_1(r)=W(r)$.
 
-Run `node scripts/film/trace.cjs` to print the matrix, features, starting sequences and reversal history for this example.
+$$
+D_k(r)=W(r)+\min_{q\in R_{k-1}}\left[D_{k-1}(q)+t(\mathrm{last}(q),\mathrm{first}(r))\right]
+$$
+
+The transition $t$ is evaluated once per join in a complete schedule. Keep the cheapest prefix ending at each last job, then trace back from the cheapest final choice. For a family of at most eight jobs, the code can enumerate all permutations and retain the cheapest path per ordered pair of endpoints. Larger families use the heuristic above. Dynamic programming is exact over the retained candidates. It does not certify a globally optimal route over all permutations.
+
+| Component | Grouped | Refined | Estimated saving |
+|---|---:|---:|---:|
+| 75 within-family transitions | 47.65 min | 29.16 min | 18.50 min |
+| 4 transitions across families | 7.36 min | 6.40 min | 0.96 min |
+| 79 total | 55.02 min | 35.56 min | 19.46 min |
+
+All totals and differences use unrounded costs. Holding the family order fixed is a scheduling choice. A family-constrained schedule may cost more than a completely unrestricted search. On this example the unrestricted search gives 35.28 minutes. The within-family demonstration keeps the same five blocks throughout round 2.
+
+Run `node scripts/film/family_trace.cjs` to obtain the actual orders, worked reversal, candidate starts and setup times. The [numbered model export](samples/eighty/Ordered-STEP.zip?raw=true) includes the full plan and per-step costs.
 
 ## Search rounds and batch boundaries
 
-A **search round** tests another way to order the same jobs. A **production batch** adds jobs to the machine queue. In [Plan batches](GUIDE.md#plan-batches), six rounds on three identical batches of 35 designs produce **105 jobs**. The planner computes the search once and reuses it across the three batches.
+The separate 35-part companion planner supports repeated production. A **search round** tests another way to order the same jobs. A **production batch** adds jobs to the machine queue. In [Plan batches](GUIDE.md#plan-batches), six rounds on three identical batches of 35 designs produce **105 jobs**. The planner computes the search once and reuses it across the three batches.
 
 ### What changes in each round?
 
@@ -177,7 +197,7 @@ The browser considers at most eight groups and skips cuts whose closest pair of 
 
 ## Search and limits
 
-The planner caches all pair costs and keeps the input order as a candidate. In the demo, it builds 35 greedy routes, starting once from each job and repeatedly appending the closest unused job. It refines each route and the input with 2-opt, repeatedly reversing the segment with the largest improvement. Either endpoint can move. Ties favor earlier input indices. The heuristic has no guarantee of global optimality.
+The planner caches all pair costs and keeps the input order as a candidate. In the unrestricted 35-part benchmark, it builds 35 greedy routes, starting once from each job and repeatedly appending the closest unused job. It refines each route and the input with 2-opt, repeatedly reversing the segment with the largest improvement. Either endpoint can move. Ties favor earlier input indices. The heuristic has no guarantee of global optimality.
 
 For a mesh of `T` triangles, signature extraction takes `O(T)` time and temporary space. For `n` jobs with bounded tool lists, the matrix takes `O(n²)` time and space. Each greedy start, 2-opt pass or fixed-length block search takes `O(n²)` time. The standard search through round 5 uses at most `2n` passes per candidate and limits the number of starts above 80 jobs. Successful block moves in later rounds can trigger additional 2-opt passes.
 

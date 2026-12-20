@@ -47,9 +47,9 @@ def normals_and_vertices(data):
     pos-=(lower+upper)/2
     return np.column_stack((pos,result)).astype('f'),upper-lower
 
-def mesh_cache():
-    source=ROOT/'samples'/'meshes.json'
-    cache=BUILD/'smooth.npz'
+def mesh_cache(eighty=False):
+    source=ROOT/'samples'/('eighty' if eighty else '')/'meshes.json'
+    cache=BUILD/('smooth-80.npz' if eighty else 'smooth.npz')
     if not cache.exists() or cache.stat().st_mtime<max(source.stat().st_mtime,Path(__file__).stat().st_mtime):
         records=json.loads(source.read_text())
         values=[normals_and_vertices(records[name]) for name in sorted(records)]
@@ -68,9 +68,9 @@ def compile_library():
     return C.CDLL(str(path))
 
 class Renderer:
-    def __init__(self,width,height,ss=1):
+    def __init__(self,width,height,ss=1,eighty=False):
         lib=self.lib=compile_library()
-        data=mesh_cache()
+        data=mesh_cache(eighty)
         verts,offsets,self.sizes=data['vertices'],data['offsets'],data['size']
         self.out=np.empty((height,width,4),'u1')
         lib.startRenderer.argtypes=[C.c_int]*4+[V,V,C.c_char_p]

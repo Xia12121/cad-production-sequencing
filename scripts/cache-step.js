@@ -1,5 +1,5 @@
 // Precompute the demo once from raw STEP. This only avoids the startup cost
-// of reading 35 STEP files when the self-contained HTML is opened.
+// of reading the STEP files when the self-contained HTML is opened.
 const fs = require('node:fs');
 const path = require('node:path');
 const {gzipSync} = require('node:zlib');
@@ -8,9 +8,9 @@ const PartImport = require('../src/importer.js');
 const Planner = require('../src/optimizer.js');
 const root = path.join(__dirname, '..');
 async function cache() {
-  const out = path.join(root,'samples');
+  const out = path.join(root,'samples', process.argv.includes('--eighty') ? 'eighty' : '');
   const dir = path.join(out,'step');
-  const models = require('../samples/batch.json').map(part=>({
+  const models = require(path.join(out,'batch.json')).map(part=>({
     id:part.id, path:part.id+'.step', label:part.family, variant:part.variant
   }));
   const occt = await require('../vendor/occt-import-js.js')();

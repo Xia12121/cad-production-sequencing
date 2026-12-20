@@ -14,7 +14,14 @@ from metal_scene import BUILD, ROOT, Renderer
 from titles import Titles
 
 
-def music(explained=False):
+def music(explained=False,small=False):
+    if not small:
+        score=ROOT/'scripts'/'family_score.py'
+        wav=BUILD/('family-score.wav' if explained else 'family-short.wav')
+        if not wav.exists() or wav.stat().st_mtime<max(item.stat().st_mtime for item in
+                (score,score.with_name('method_score.py'),score.with_name('film_score.py'))):
+            subprocess.run([sys.executable,str(score)],check=True)
+        return wav
     score=ROOT/'scripts'/('method_score.py' if explained else 'film_score.py')
     wav=BUILD/('method-score.wav' if explained else 'score.wav')
     if not wav.exists() or wav.stat().st_mtime<score.stat().st_mtime:
@@ -22,10 +29,11 @@ def music(explained=False):
     return wav
 
 
-def encoder(w,h,fps,output,explained=False):
+def encoder(w,h,fps,output,explained=False,small=False):
     ffmpeg=os.environ.get('FFMPEG') or imageio_ffmpeg.get_ffmpeg_exe()
-    soundtrack=music(explained)
-    title="How to sequence 35 STEP models" if explained else "From CAD to production"
+    soundtrack=music(explained,small)
+    count=35 if small else 80
+    title=f"How to sequence {count} STEP models" if explained else "From CAD to production"
     cmd=[ffmpeg,'-hide_banner','-loglevel','warning','-y',
          '-f','rawvideo','-pixel_format','rgba','-video_size',f'{w}x{h}',
          '-framerate',str(fps),'-i','pipe:0','-i',str(soundtrack),'-map','0:v','-map','1:a',
@@ -34,7 +42,7 @@ def encoder(w,h,fps,output,explained=False):
          '-c:v','libx264','-crf','15','-preset','fast','-g',str(fps*2),
          '-c:a','aac','-b:a','256k','-movflags','+faststart',
          '-metadata','title='+title,
-         '-metadata','comment=35 synthetic STEP models. Setup cost is illustrative.',
+         '-metadata',f'comment={count} synthetic STEP models. Setup cost is illustrative.',
          str(output)]
     return subprocess.Popen(cmd,stdin=subprocess.PIPE)
 
@@ -42,7 +50,8 @@ def encoder(w,h,fps,output,explained=False):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output',type=Path)
-    parser.add_argument('--explain',action='store_true',help='Render the 154-second visual walkthrough')
+    parser.add_argument('--explain',action='store_true',help='Render the visual walkthrough with equations')
+    parser.add_argument('--sample35',action='store_true',help='Rebuild the original 35-part cut for regression checks')
     parser.add_argument('--width',type=int,default=2560)
     parser.add_argument('--fps',type=int,default=60)
     parser.add_argument('--ss',type=int,choices=(1,2),default=2,help='Linear sample multiplier')
@@ -56,6 +65,13 @@ def main():
     else:
         movie,typesetter,seconds=Film,Titles,DURATION
         default='overview.mp4'
+    if not args.sample35:
+        from families import Families, Captions, SHORT, LONG
+        def movie(w,h,ss,k):
+            return Families(w,h,ss,k,short=not args.explain)
+        typesetter,seconds=Captions,LONG if args.explain else SHORT
+    else:
+        default='build/film/sample35-'+default
     if args.output is None:
         args.output=ROOT/default
     w,h=args.width,args.width*9//16
@@ -67,13 +83,21 @@ def main():
         parser.error('Use an MP4 output path for the film.')
     args.output.parent.mkdir(parents=True,exist_ok=True)
     film=movie(w,h,args.ss,args.samples)
-    renderer=Renderer(w,h,args.ss)
+    renderer=Renderer(w,h,args.ss,eighty=not args.sample35)
 
     if args.explain: film.prepare(renderer)
 
+    # Hold the exact same 3D pass while only titles or graphics change.
+    previous=None
+    image=None
     def draw(t):
+        nonlocal previous,image
         c,m=film.scene(t)
-        frame=Image.fromarray(renderer.render(c,m))
+        key=c.tobytes()+m.tobytes()
+        if key!=previous:
+            image=Image.fromarray(renderer.render(c,m))
+            previous=key
+        frame=image.copy()
         typesetter(frame).compose(t,film,c,m)
         return frame
 
@@ -83,7 +107,7 @@ def main():
 
     # Never leave an incomplete movie at the destination if rendering fails.
     work=args.output.with_suffix('.rendering.mp4')
-    proc=encoder(w,h,args.fps,work,args.explain)
+    proc=encoder(w,h,args.fps,work,args.explain,args.sample35)
     length=args.fps*seconds
     start=monotonic()
     try:

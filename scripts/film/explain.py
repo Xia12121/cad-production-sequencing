@@ -366,7 +366,7 @@ class Graphics(Titles):
     def distance(self,t,f,c,m):
         u=t-43
         self.label('HIERARCHICAL CLUSTERING',964,91,enter(u,0,.42))
-        self.line('Which pair merges first?',960,165,71,530,enter(u,.15,.55))
+        self.line('How close are these lids?' if len(f.ids)>35 else 'Which pair merges first?',960,165,71,530,enter(u,.15,.55))
         self.line('Smaller distances mean closer matches.',964,272,39,429,enter(u,.61,.47),ALU,-.87)
         i,j=f.pair
         g=f.groups
@@ -390,7 +390,7 @@ class Graphics(Titles):
                           enter(u,1.92,.49),ALU,415,-.68)
         b=enter(u,10.49,.58)
         self.bar((507-394*b,897,788*b,2),ALU,b*.65)
-        self.centered('These two are closest out of 595 pairs.',507,935,37,b,PAPER,496,-.9)
+        self.centered('Smaller gaps bring designs together.' if len(f.ids)>35 else 'These two are closest out of 595 pairs.',507,935,37,b,PAPER,496,-.9)
 
     def linkage(self,t,f,c,m):
         u=t-57
@@ -416,13 +416,12 @@ class Graphics(Titles):
             self.bar((x1,750,x2-x1,3),PAPER,enter(u,.16,.43) if j==0 else grow)
         for i,x in enumerate(xs):
             self.bar((x-1,733,3,20),PAPER,enter(u,.16,.42) if i<2 else grow)
-        merge=f.groups['merges'][3]
-        assert set(merge['leaves'])==set(ids)
+        height=sum(distances)/2
         self.centered('Average the distances from C to both lids in the group.',960,804,40,enter(u,1.26,.45),ALU,427,-.83)
         self.math(r'\mathrm{Group\ distance}=\frac{\mathrm{A\ to\ C}+\mathrm{B\ to\ C}}{2}',960,955,57,window(u,2.92,5.14,.43))
         self.math(r'\mathrm{Group\ distance}=\frac{4.67\%+3.79\%}{2}',838,954,59,enter(u,5.15,.49))
-        self.math(r'=%.2f\%%'%(100*merge['height']),1370,951,65,enter(u,6.28,.51))
-        self.centered('At step 4, this is the smallest average. The three lids merge.',960,230,43,enter(u,8.11,.56),PAPER,456,-1.06)
+        self.math(r'=%.2f\%%'%(100*height),1370,951,65,enter(u,6.28,.51))
+        self.centered('Merge the closest groups, then update the averages.' if len(f.ids)>35 else 'At step 4, this is the smallest average. The three lids merge.',960,230,43,enter(u,8.11,.56),PAPER,456,-1.06)
 
     def fit(self,t,f):
         u=t-68.5
@@ -432,7 +431,7 @@ class Graphics(Titles):
         self.line('Try five groups. Compare the lid to its own group and the nearest other group.',97,180,38,418,enter(u,.22,.44),ALU,-.86)
         self.centered('Carry loop',310,686,39,enter(u,.26,.46),PAPER,492,-.89)
         self.bar((542,283,2,440),ALU,.37*enter(u,.48,.48))
-        for row,(caption,measure) in enumerate([('6 other lids','a'),('7 phone stands','b')]):
+        for row,(caption,measure) in enumerate([(f'{len(cut["groups"][point["group"]])-1} other lids','a'),(f'{len(cut["groups"][point["neighbor"]])} '+f.names_other if hasattr(f,'names_other') else '7 phone stands','b')]):
             y=393+row*226
             a=enter(u,.55+1.68*row,.42)
             self.line(('Own group' if not row else 'Nearest other group')+'  /  '+caption,643,y-111,34,491,a,PAPER,-.63)
@@ -443,23 +442,24 @@ class Graphics(Titles):
         self.line('Higher means a better fit.',98,909,34,435,enter(u,4.05,.45),ALU,-.64)
         self.math(r'\frac{\mathrm{other\ distance}-\mathrm{own\ distance}}{\mathrm{larger\ distance}}',
                   899,891,55,enter(u,4.71,.52))
-        self.math(r'\approx\frac{19.30\%-10.79\%}{19.30\%}',1386,891,57,enter(u,6.08,.51))
+        self.math(r'\approx\frac{%.2f\%%-%.2f\%%}{%.2f\%%}'%(100*point['b'],100*point['a'],100*max(point['a'],point['b'])),1386,891,57,enter(u,6.08,.51))
         self.math(r'\approx%.3f'%point['s'],1682,888,64,enter(u,7.26,.48))
 
     def tree(self,t,f):
         u=t-79
         self.line('How many groups?',96,66,70,543,enter(u,0,.38))
         self.line('Each branch crossing the line forms one group.',100,179,36,416,enter(u,.58,.5),ALU,-.68)
-        self.line('Average the 35 silhouette scores for each cut.',100,236,36,416,enter(u,1.71,.52),ALU,-.68)
-        self.math(r'\mathrm{Mean\ score}=\frac{\mathrm{sum\ of\ 35\ scores}}{35}',1448,173,54,enter(u,2.37,.55))
+        self.line(f'Average the {len(f.ids)} silhouette scores for each cut.',100,236,36,416,enter(u,1.71,.52),ALU,-.68)
+        self.math(r'\mathrm{Mean\ score}=\frac{\mathrm{sum\ of\ %d\ scores}}{%d}'%(len(f.ids),len(f.ids)),1448,173,54,enter(u,2.37,.55))
         merges=f.groups['merges']
         cuts=f.groups['cuts']
         def y_at(d):
             return 596-702*d
-        nodes={p:(110+50*j,596) for j,p in enumerate(f.leaves)}
+        n=len(f.ids)
+        nodes={p:(110+1700*j/(n-1),596) for j,p in enumerate(f.leaves)}
         # Compare neighboring cuts before settling on the highest silhouette.
         selected=6 if u<5.57 else (4 if u<6.94 else 5)
-        levels={k:.5*(merges[34-k]['height']+merges[35-k]['height']) for k in (4,5,6)}
+        levels={k:.5*(merges[n-1-k]['height']+merges[n-k]['height']) for k in (4,5,6)}
         y=tween(y_at(levels[6]),y_at(levels[4]),ease((u-5.4)/.4))
         y=tween(y,y_at(levels[5]),ease((u-6.8)/.48))
         for j,merge in enumerate(merges):
@@ -467,7 +467,7 @@ class Graphics(Titles):
             z=y_at(merge['height'])
             x=(l[0]+r[0])/2
             nodes[merge['node']]=(x,z)
-            a=ease((u-.35-.091*j)/.46)
+            a=ease((u-.35-3.1*j/(n-1))/.46)
             k=.38 if z<y and u>4.08 else .9
             if a<=0:continue
             for bx,by in [l,r]:
@@ -482,7 +482,7 @@ class Graphics(Titles):
             for x in range(80,1844,26): self.bar((x,y-1.5,16,3),PAPER,.9*onset)
         self.centered('Mean silhouette score',960,709,37,enter(u,2.86,.5),ALU,418,-.87)
         for j,cut in enumerate(cuts):
-            x=214+j*249
+            x=960+(j-(len(cuts)-1)*.5)*249
             emph=cut['k']==selected and u>4.06
             a=enter(u,3.21+.092*j,.38)
             self.centered(str(cut['k'])+' groups',x,795,33,a,PAPER if emph else ALU,587 if emph else 423,-.55)
@@ -507,7 +507,7 @@ class Graphics(Titles):
         self.centered('Nearest neighbor search   /   3 of 35 starting points shown',960,960,36,enter(t,35.21,.53),ALU,441,-.79)
 
     def improve(self,t,f):
-        self.label('2-OPT     /     EXAMPLE FROM THE ORIGINAL ORDER',960,65,enter(t,39,.35),False,True)
+        self.label('ROUND 2     /     2-OPT INSIDE THE CUP LID FAMILY' if len(f.ids)>35 else '2-OPT     /     EXAMPLE FROM THE ORIGINAL ORDER',960,65,enter(t,39,.35),False,True)
         a=window(t,39.07,42.73,.43)
         self.centered('Reverse the middle three jobs',960,150,74,a,INK,544)
         self.centered('Only the two outer links change cost',960,150,72,enter(t,42.75,.55),INK,544)
@@ -528,8 +528,8 @@ class Graphics(Titles):
                     self.centered(f'{move[state][i]:.2f} min',x,336,40,opacity,INK,530,-1.)
         self.centered('In this model, switching from A to B costs the same as switching from B to A.',960,802,36,window(t,39.26,43.74,.44),SLATE,423,-.79)
         self.centered('Time saved',336,796,39,enter(t,43.76,.42),SLATE,472,-.91)
-        self.math(r'(2.35+1.98)-(0.24+0.70)\approx3.39\ \mathrm{min}',1100,814,54,enter(t,43.86,.55),INK)
-        self.line('Total for 35 jobs',368,946,39,467,enter(t,39.53,.45),SLATE,-.88)
+        self.math(r'(%.2f+%.2f)-(%.2f+%.2f)\approx%.2f\ \mathrm{min}'%(*move['oldEdges'],*move['newEdges'],move['gain']),1100,814,54,enter(t,43.86,.55),INK)
+        self.line('All 16 lids' if len(f.ids)>35 else 'Total for 35 jobs',368,946,39,467,enter(t,39.53,.45),SLATE,-.88)
         self.centered(f"{move['beforeMinutes']:.2f} min",895,930,62,enter(t,39.67,.52),SLATE,475,-2.1)
         self.arrow(1093,1163,953,enter(t,44.71,.43),INK,4.55)
         self.centered(f"{move['afterMinutes']:.2f} min",1363,930,62,enter(t,44.95,.57),INK,582,-2.1)

@@ -659,6 +659,7 @@ for(const [button,menu] of [['batch','batchMenu'],['exportButton','exportMenu']]
   };
 }
 document.addEventListener('click',closeMenus);
+$('familyExample').onclick=()=>{window.location.href='demo.html'};
 $('resetBatch').onclick=()=>{settings={...Planner.defaults};loadDemo()};
 $('processBatch').onclick=()=>{settings={...Planner.defaults};loadDemo(true)};
 $('help').onclick=()=>{stop();$('helpDialog').showModal()};

@@ -3,7 +3,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 const Planner = require('../../src/optimizer.js');
-const { parts } = require('../../samples/demo.json');
+const { parts } = process.argv.includes('--eighty') ? require('../../samples/eighty/demo.json') : require('../../samples/demo.json');
 const geometry = parts.map(({ area, volume, signature }) => ({ area, volume, signature }));
 const features = geometry.map(p => ({
   ...p, scale: Math.sqrt(p.area), compactness: p.volume / p.area ** 1.5

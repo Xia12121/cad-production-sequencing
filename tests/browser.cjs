@@ -11,7 +11,7 @@ async function main(){
     page.on('pageerror',e=>{console.log(e);errors.push(String(e))});
     page.on('request',r=>{if(r.url().startsWith('http'))errors.push('Unexpected network request')});
     page.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,150))});
-    await page.goto(require('url').pathToFileURL(base+'/demo.html').href);
+    await page.goto(require('url').pathToFileURL(base+'/planner.html').href);
     assert.equal(await page.title(),'Production sequence');
     const click=id=>page.click('#'+id);
     const info=()=>page.locator('#partInfo').innerText();

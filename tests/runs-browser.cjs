@@ -74,7 +74,7 @@ async function main() {
       assert.deepEqual(await page.locator('#runBoundary .partEdge small').allTextContents(), ids);
       assert.ok((await page.locator('#runBoundary .edgeTotal').innerText()).startsWith(minutes + ' min'));
     };
-    await page.goto(pathToFileURL(path.join(root, 'demo.html')).href);
+    await page.goto(pathToFileURL(path.join(root, 'planner.html')).href);
     await page.locator('#grid .tile:nth-child(8)').click();
     const original = await mainState();
     assert.equal(original.phase, 'original');

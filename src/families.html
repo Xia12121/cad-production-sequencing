@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Production sequence · Two rounds</title>
+<style>
+@font-face{font-family:Inter;font-weight:100 900;src:url(data:font/woff2;base64,@@font@@) format("woff2");font-display:swap}
+@@src/families.css@@
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <i data-icon="layers"></i><strong>Production sequence</strong>
+    <span id="scope"></span><span class="space"></span>
+    <button id="guide" class="quiet" aria-label="How it works"><i data-icon="help"></i><span>How it works</span></button>
+    <button id="export" disabled title="Download the refined production sequence"><i data-icon="download"></i><span>Export <span>refined </span>CSV</span></button>
+  </div>
+</header>
+<main class="wrap">
+  <p id="loading" role="status">Preparing STEP models…</p>
+  <div id="studio" hidden>
+    <div class="heading">
+      <div>
+        <h1>Two rounds of sequencing</h1>
+        <p id="description" aria-live="polite"></p>
+      </div>
+      <div class="tools">
+        <button id="reset" class="square" title="Return to file order" aria-label="Return to file order"><i data-icon="reset"></i></button>
+        <button id="next" class="primary"></button>
+      </div>
+    </div>
+    <nav id="stages" aria-label="Compare setup time by stage"></nav>
+    <section class="panel" aria-label="Production order">
+      <div class="boardTop">
+        <h2 id="boardTitle"></h2>
+        <span id="helpText"></span>
+        <span class="space"></span>
+        <span id="changes"></span>
+      </div>
+      <div class="scroll"><div id="board"></div></div>
+      <div class="foot">
+        <span id="within"></span><span id="joins"></span><span class="space"></span>
+        <span id="saving"></span>
+      </div>
+    </section>
+    <footer>
+      <span>Setup estimates cover adjacent jobs only. Machine rate <b>$90/h</b>.</span>
+      <span id="source"></span>
+      <a href="planner.html">Open STEP import and batch planner</a>
+    </footer>
+  </div>
+</main>
+<dialog id="detail" aria-labelledby="detailTitle">
+  <div class="dialogHead"><h2 id="detailTitle"></h2><button data-close aria-label="Close detail"><i data-icon="close"></i></button></div>
+  <p id="detailSummary"></p>
+  <div class="scroll"><div id="comparisons"></div></div>
+  <div id="inspection">
+    <div id="orbit"><canvas id="model"></canvas><span><i data-icon="orbit"></i>Drag to rotate</span></div>
+    <div class="stats">
+      <h3 id="modelName"></h3><p id="dimensions"></p>
+      <dl id="partStats"></dl>
+    </div>
+  </div>
+</dialog>
+<dialog id="method" aria-labelledby="methodTitle">
+  <div class="dialogHead"><h2 id="methodTitle">How it works</h2><button data-close aria-label="Close explanation"><i data-icon="close"></i></button></div>
+  <h3>Measure each STEP model</h3>
+  <p>Each part has a surface signature, a size derived from surface area and a measure of compactness. For any two designs, a smaller difference means a shorter estimated changeover.</p>
+  <div class="formula">D = 0.60 × shape difference + 0.25 × size difference + 0.15 × compactness difference</div>
+  <h3>1 · Group by family</h3>
+  <p id="groupMethod"></p>
+  <h3>2 · Refine within families</h3>
+  <p>Keep the families in the same order. Within each row, try different starting parts, choose a nearby part next and reverse sections when that saves time. Compare the resulting paths and the original order in both directions. Dynamic programming chooses a combination that also counts the moves between rows.</p>
+  <div class="formula">Total setup = 6 minutes × sum of D over consecutive pairs</div>
+  <p id="worked"></p>
+  <p class="note">The six-minute scale and hourly rate are illustrative. The search can improve the sequence without guaranteeing the global minimum. Initial setup, cutting time, tooling and capacity constraints are excluded.</p>
+  <details><summary>Font license</summary><pre>@@vendor/license.inter.txt@@</pre></details>
+</dialog>
+<script id="parts" type="application/json">@@demo.json@@</script>
+<script id="meshes" type="application/json">@@meshes.json@@</script>
+<script>
+@@src/optimizer.js@@
+@@src/report.js@@
+@@src/groups.js@@
+@@src/family-refine.js@@
+@@src/viewer.js@@
+@@src/icons.js@@
+@@src/families.js@@
+</script>
+</body>
+</html>

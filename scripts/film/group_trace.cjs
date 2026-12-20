@@ -4,7 +4,7 @@
 const assert = require('node:assert/strict');
 const Report = require('../../src/report.js');
 const ShapeGroups = require('../../src/groups.js');
-const { parts } = require('../../samples/demo.json');
+const { parts } = process.argv.includes('--eighty') ? require('../../samples/eighty/demo.json') : require('../../samples/demo.json');
 
 // Do not pass annotations, names or production attributes into either score.
 const models = parts.map(({ area, volume, signature, dimensions }) =>
