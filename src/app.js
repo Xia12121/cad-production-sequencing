@@ -105,6 +105,7 @@ function startBatch(parts,name,synthetic,issues,files=new Map()) {
   $('grid').classList.toggle('collection',parts.length>=22 && parts.length<=35);
   $('grid').classList.toggle('named',parts.every(p=>p.variant));
   recalculate(false);
+  $('planRuns').disabled=false;
 }
 function hasFamilyNames(parts) {
   return parts.every(p=>mapInfo.get(p).label===(p.label||p.family));

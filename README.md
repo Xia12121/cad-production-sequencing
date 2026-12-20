@@ -1,19 +1,60 @@
 # From STEP files to a production sequence
 
-Which part should a machine make next? This demo compares **35 different CAD models** and finds an order that keeps similar parts together. In the sample batch, the machine changes product families **4 times instead of 25**.
+Which part should a machine make next? This demo compares **35 different STEP models** and finds an order that keeps similar parts together. In one batch, the machine changes product families **4 times instead of 25**. Across three batches, choosing where each batch starts saves another **3.70 estimated setup minutes**.
 
 https://github.com/user-attachments/assets/d64d1e79-15a8-4e5a-89a0-df86b27b6a38
 
-[**Full video · 2:34**](explanation-1080p.mp4?raw=true) · [**Short video · 0:34**](overview-1080p.mp4?raw=true) · [**Interactive demo · ZIP**](demo.zip?raw=true) · [**Production sequence · CSV**](sequence.csv)
+[**Interactive demo · ZIP**](demo.zip?raw=true) · [**Three batches · 0:56**](#plan-several-batches) · [**How it works · 2:34**](explanation-1080p.mp4?raw=true) · [**Overview · 0:34**](overview-1080p.mp4?raw=true)
 
-Both 1080p videos explain the process on screen, with instrumental music and no narration.
+All three 1080p films use on-screen explanations and instrumental music without narration.
 
 ## Try it in a browser
 
 1. Download [demo.zip](demo.zip?raw=true), extract it and open **demo.html** in a desktop browser. It runs offline.
 2. Select **Optimized** to rearrange the parts. Choose **Cup lid** to inspect seven different designs.
 3. Open **Compare orders** and click a bar to see the two parts behind that changeover.
-4. Choose **Export sequence → Numbered models ZIP** to get the STEP files in production order, a CSV and a JSON plan. [Download the sample output](Ordered-STEP.zip?raw=true).
+4. For one batch, choose **Export sequence → Numbered models ZIP** to get the STEP files in production order, a [CSV](sequence.csv) and a JSON plan. [Download the sample output](Ordered-STEP.zip?raw=true).
+5. For repeated production, select **Plan batches**. Set **Search rounds** and **Batches** independently from 1 to 12. Select a round to inspect its order, then open **Connect batches** to compare schedules and export all jobs.
+
+## Plan several batches
+
+**What happens after job 35?** If the last part is a bottle, the machine can keep its setup by starting the next batch with the same bottle.
+
+https://github.com/user-attachments/assets/5b728a60-96b8-4333-b8c8-1355c1502a3d
+
+[Download the 56-second film](batches-1080p.mp4?raw=true) · [Inspect the 105-job sequence](samples/three-batches.csv) · [Follow the demo step by step](GUIDE.md#plan-batches)
+
+### Refine the order of 35 jobs
+
+Each **search round** tries to lower the setup estimate for the same 35 jobs. The planner keeps the best order it has found. It tries different starting parts, reverses sections of the order, then tests moving one job at a time.
+
+| Estimated setup | Input | Round 1 | Round 2 | Round 3 | Round 4 | Round 5 | Round 6 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Minutes per batch | 56.96 | 23.92 | 23.13 | 22.73 | 22.45 | **21.81** | **21.81** |
+
+Round 6 finds no further saving. More rounds can help on other inputs, but the search does not guarantee a global minimum.
+
+### Connect three batches to make 105 jobs
+
+Each **production batch** adds another 35 jobs. The planner counts 34 changes within each batch plus the two joins between batches, for **104 transitions** in total.
+
+$$
+T_{\text{total}} = T_{\text{within batches}} + t(35,36) + t(70,71)
+$$
+
+Here $t(i,j)$ is the estimated setup time from job $i$ to job $j$. Repeating the best order creates two bottle-to-drawer-pull changes. Running the middle batch backwards makes jobs 35 and 36 the same bottle, then jobs 70 and 71 the same drawer pull. All four jobs still run.
+
+![Three rows run forward, reverse and forward. The first join keeps bottle P-019 on both sides.](docs/connected.png)
+
+| Plan for 105 jobs | Family changes | Setup at both joins | Total estimated setup |
+|---|---:|---:|---:|
+| Original file order three times | 75 | 2.17 min | 173.05 min |
+| Repeat the best single-batch order | 14 | 3.70 min | 69.14 min |
+| **Forward → reverse → forward** | **12** | **0.00 min** | **65.44 min** |
+
+The extra **3.70 minutes** assume symmetric setup times and no mandatory reset between identical jobs. The figures are estimates for synthetic parts on one machine. They exclude machining time.
+
+For batches with different contents, the [planner](src/runs.js) compares forward and reverse orders from every round. It uses [dynamic programming](ALGORITHM.md#search-rounds-and-batch-boundaries) to find the least costly combination among these candidates while keeping the requested batch order.
 
 ## What changes when we reorder the same parts?
 
@@ -89,11 +130,12 @@ Use Node.js 20 or newer from the repository root. The command-line planner and u
 
 ```sh
 node sequence.js samples/step --out result --copy-step
+node sequence.js samples/step --rounds 6 --batches 3 --out three-batches --copy-step
 node scripts/evaluate.js
 node --test tests/*.test.js
 ```
 
-The first command creates `result/sequence.csv`, `result/plan.json` and a numbered `result/ordered/` folder. To run your own batch, replace `samples/step` with a folder of STEP or STP files, or use **Import parts** in the browser.
+The first command creates `result/sequence.csv`, `result/plan.json` and a numbered `result/ordered/` folder. The second exports the 105-job example. To run your own batch, replace `samples/step` with a folder of STEP or STP files, or use **Import parts** in the browser. To plan several different inputs, [supply each additional folder with `--next`](GUIDE.md#search-rounds-and-consecutive-batches).
 
 For a real machine, add measured material, fixture and tool-change costs and validate the proposed order with the shop. The model covers one machine and omits cutting times, deadlines and precedence constraints.
 

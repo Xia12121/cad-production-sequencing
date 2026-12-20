@@ -6,7 +6,7 @@ build/
 *.zip
 !/Ordered-STEP.zip
 
-# Keep the two lightweight 1080p films, not local intermediate renders.
+# Keep the distributable 1080p films, not local intermediate renders.
 /explanation.mp4
 /overview.mp4
 *.rendering.mp4

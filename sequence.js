@@ -11,13 +11,19 @@ const Planner = require('./src/optimizer.js');
 const { filename } = require('./src/zip.js');
 
 const help = [
-  'Usage: node sequence.js <input> --out <new-folder> [--table <parts.csv>] [--settings <settings.json>] [--copy-step]',
+  'Usage: node sequence.js <input> --out <new-folder> [options]',
   '',
   'Input: a folder containing STEP, STP or STL models, an EvolveCAD run folder,',
   '       or a CSV / JSON table of 2–300 parts. STL lengths are assumed to be mm.',
-  '--table       Optional matching CSV or JSON table for a folder of models.',
+  '--rounds N    Search 1–12 rounds per batch, starting with nearest neighbor.',
+  '              Round 5 completes the original search. Later rounds try moving blocks.',
+  '--batches N   Produce the same input 1–12 times, including the setup between batches.',
+  '--next INPUT  Add another folder or table in production order, up to 12 batches total.',
+  '              Repeat --next for more batches. Do not combine with --batches.',
+  '              Multi-batch plans default to 6 rounds. --rounds alone plans one batch.',
+  '--table       Optional matching CSV or JSON table. Supply one per model folder in order.',
   '--settings    JSON object with any of material, fixture, tools, geometry and rate.',
-  '--copy-step   Copy input models into ordered/ with a three-digit sequence prefix.',
+  '--copy-step   Copy each occurrence into ordered/ with a unique sequence prefix.',
   '--out         Write plan.json and sequence.csv to a new folder. Existing folders are refused.'
 ].join('\n');
 
@@ -93,53 +99,116 @@ function readSettings(file) {
   return { ...Planner.defaults, ...values };
 }
 
-function copyModels(input, destination, ordered) {
-  fs.mkdirSync(destination);
-  ordered.forEach((part, i) => {
-    const name = filename(i,part.id,part.source);
-    fs.copyFileSync(path.join(input, part.source), path.join(destination, name), fs.constants.COPYFILE_EXCL);
+function count(value, option, fallback) {
+  if (value === undefined) return fallback;
+  if (!/^\d+$/.test(value) || Number(value) < 1 || Number(value) > 12) {
+    throw Error(option + ' must be an integer from 1 to 12.');
+  }
+  return Number(value);
+}
+
+function prepareCopies(inputs, ordered, jobs) {
+  return ordered.map((part, i) => {
+    // Reserve enough prefix bytes for the last job so lexical order still
+    // follows the machine sequence when a run exceeds 999 occurrences.
+    const template = filename(ordered.length - 1, part.id, part.source);
+    const name = template.replace(/^\d+/, prefix => String(i + 1).padStart(prefix.length, '0'));
+    jobs[i].outputFile = 'ordered/' + name;
+    // Different batches may contain unrelated files with identical names.
+    const input = inputs.length === 1 ? inputs[0] : inputs[jobs[i].batch - 1];
+    return path.join(input, part.source);
   });
 }
 
 async function main() {
   const { positionals, values } = parseArgs({
     options: {
-      out: { type: 'string' }, table: { type: 'string' }, settings: { type: 'string' },
+      out: { type: 'string' }, table: { type: 'string', multiple: true }, settings: { type: 'string' },
+      rounds: { type: 'string' }, batches: { type: 'string' }, next: { type: 'string', multiple: true },
       'copy-step': { type: 'boolean' }, help: { type: 'boolean', short: 'h' }
     },
     allowPositionals: true
   });
   if (values.help) return console.log(help);
   if (positionals.length !== 1 || !values.out) throw Error(help);
-  const input = path.resolve(positionals[0]);
+  const next = values.next || [];
+  if (next.length && values.batches !== undefined) throw Error('--next and --batches are mutually exclusive.');
+  if (next.some(input => !input.trim())) throw Error('--next requires a folder or input table.');
+  if (next.length > 11) throw Error('Provide at most 12 batches including the first input.');
+  const rounds = count(values.rounds, '--rounds', 6);
+  const batches = count(values.batches, '--batches', 1);
+  const multi = values.rounds !== undefined || values.batches !== undefined || next.length > 0;
+  const inputs = [positionals[0], ...next].map(input => path.resolve(input));
   const out = path.resolve(values.out);
   if (fs.lstatSync(out, { throwIfNoEntry: false })) throw Error('Output path already exists: ' + out);
-  if (values['copy-step'] && !fs.lstatSync(input).isDirectory()) {
-    throw Error('--copy-step requires a folder of models as input.');
+  const folders = inputs.map(input => fs.lstatSync(input).isDirectory());
+  if (values['copy-step'] && !folders.every(Boolean)) {
+    throw Error('--copy-step requires a folder of models for every batch.');
+  }
+  const tables = values.table || [];
+  if (tables.length && !folders.some(Boolean)) throw Error('--table requires a folder of models as input.');
+  if (multi && tables.length && tables.length !== folders.filter(Boolean).length) {
+    throw Error('Supply one --table per model folder in input order or omit --table.');
   }
 
   const settings = readSettings(values.settings);
-  const { parts, warnings, evolve } = await load(input, values.table);
+  const loaded = [];
+  for (const [index, input] of inputs.entries()) {
+    const table = folders[index] && (multi ? tables.shift() : tables.at(-1));
+    loaded.push(await load(input, table));
+  }
+  const { parts } = loaded[0];
+  const warnings = loaded.flatMap(({ warnings }, i) =>
+    inputs.length === 1 ? warnings : warnings.map(text => 'Batch ' + (i + 1) + ': ' + text));
   for (const warning of warnings) console.warn('Warning: ' + warning);
-  const ordered = Planner.optimize(parts, settings);
-  const Report = require('./src/report.js');
-  const report = Report.create(parts, ordered, settings, warnings);
-  if (values['copy-step']) report.parts.forEach((p,i)=>{
-    p.outputFile='ordered/'+filename(i,p.id,p.source);
-  });
-  const csv = Report.toCSV(report);
+  let ordered, report, before, after, toCSV;
+  if (multi) {
+    const Runs = require('./src/runs.js');
+    const result = next.length
+      ? Runs.planBatches(loaded.map(batch => batch.parts), settings, rounds)
+      : Runs.plan(parts, settings, rounds, batches);
+    before = result.baseline;
+    after = result.best;
+    ordered = after.order;
+    report = result.report;
+    report.warnings = warnings;
+    toCSV = Runs.toCSV;
+  } else {
+    const Report = require('./src/report.js');
+    ordered = Planner.optimize(parts, settings);
+    report = Report.create(parts, ordered, settings, warnings);
+    before = report.original;
+    after = report.selected;
+    toCSV = Report.toCSV;
+  }
+  const sources = values['copy-step'] && prepareCopies(inputs, ordered, report.parts);
+  const csv = toCSV(report);
   const json = JSON.stringify(report, null, 2) + '\n';
 
   // Reserve this run's output directory only after validation succeeds.
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.mkdirSync(out);
-  if (values['copy-step']) copyModels(input, path.join(out, 'ordered'), ordered);
+  if (sources) {
+    fs.mkdirSync(path.join(out, 'ordered'));
+    sources.forEach((source, i) => {
+      fs.copyFileSync(source, path.join(out, report.parts[i].outputFile), fs.constants.COPYFILE_EXCL);
+    });
+  }
   fs.writeFileSync(path.join(out, 'sequence.csv'), csv, { flag: 'wx' });
   fs.writeFileSync(path.join(out, 'plan.json'), json, { flag: 'wx' });
 
-  const { original: before, selected: after } = report;
-  console.log((evolve ? 'EvolveCAD: ' : '') + parts.length + ' jobs');
-  if (!parts.some(p => p.material || p.fixture || p.tools?.length)) {
+  console.log((loaded.some(batch => batch.evolve) ? 'EvolveCAD: ' : '') + ordered.length + ' jobs');
+  if (multi) {
+    console.log('Production batches: ' + report.batches + ' · Search rounds per batch: ' + rounds);
+    report.traces.forEach((trace, i) => {
+      const name = report.traces.length === 1 ? 'Per batch' : 'Batch ' + (i + 1);
+      console.log(name + ' (file order through round ' + rounds + ', min): ' +
+        trace.map(row => row.minutes.toFixed(2)).join(' -> '));
+    });
+    console.log('Within batches: ' + after.withinMinutes.toFixed(2) + ' min · Between batches: ' +
+      after.boundaryMinutes.toFixed(2) + ' min');
+  }
+  if (!ordered.some(p => p.material || p.fixture || p.tools?.length)) {
     console.log('Geometry only. Setup times and costs are model estimates.');
   }
   console.log('Estimated setup: ' + before.minutes.toFixed(2) + ' -> ' + after.minutes.toFixed(2) + ' min');

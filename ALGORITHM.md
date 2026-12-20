@@ -1,6 +1,6 @@
 # How to sequence CAD models for one machine
 
-The planner orders a batch for one machine. Each part appears once. The objective is to minimize the sum of estimated changeover times across adjacent jobs. The 35-part demo has 34 transitions, with no initial setup or return to the first job.
+The planner orders jobs on one machine. Each part appears once per batch. The objective is to minimize the sum of estimated changeover times across adjacent jobs. One batch of 35 parts has 34 transitions. Each additional batch adds one transition from the previous batch plus its own internal transitions. There is no initial setup or return to the first job.
 
 ## Worked example from the film
 
@@ -48,6 +48,64 @@ The internal links run in reverse at the same cost because the distance is symme
 **How is the final order selected?** Each refined candidate is scored across 34 transitions. The winning candidate started its greedy search at P-019 and improved from 23.46 to 21.81 illustrative minutes. The implementation displays the equivalent reverse direction starting at P-005, which has the same total. The numbered export contains `010_P-004.step` followed by `011_P-007.step`. Family labels are applied for display after sequencing. This is the best order found by the heuristic.
 
 Run `node scripts/film/trace.cjs` to print the matrix, features, starting sequences and reversal history for this example.
+
+## Search rounds and batch boundaries
+
+A **search round** tests another way to order the same jobs. A **production batch** adds jobs to the machine queue. In [Plan batches](GUIDE.md#plan-batches), six rounds on three identical batches of 35 designs produce **105 jobs**. The planner computes the search once and reuses it across the three batches.
+
+### What changes in each round?
+
+[The search](src/optimizer.js) records the best complete order found through each round. Round 0 saves the input as a fallback. A round can test many routes. The table shows the winning score at each stage for the 35 STEP files with the default geometry weights.
+
+| Round | Orders tested | Best setup per batch, min |
+|---:|---|---:|
+| 0 | Original file order | 56.96 |
+| 1 | Start at the first file, then repeatedly take the cheapest unused neighbor | 23.92 |
+| 2 | Try every starting job in this 35-part sample | 23.13 |
+| 3 | Find the segment reversal that saves the most time on each candidate, including the input | 22.73 |
+| 4 | Try a second reversal on each route | 22.45 |
+| 5 | Finish the standard 2-opt search on all candidates | 21.81 |
+| 6 | Test moving one job to a different position | 21.81 |
+
+Round 6 tries moving one job. Each subsequent round increases the block length by one, reaching seven consecutive jobs at round 12. For each candidate, the search tests other insertion positions in both directions, takes the best improving move and applies 2-opt again if the move succeeds. This is a form of Or-opt.
+
+The STEP example plateaus at round 5. A zero saving means the tested moves found no better score. In a separate [five-job test](tests/rounds.test.js), moving two jobs together in round 7 reduces the round 5 estimate from 7.25 to 7.08 minutes.
+
+### Why can reversing a batch save time?
+
+The best forward order starts with P-005 and ends with P-019. Repeating it creates a P-019 → P-005 change worth 1.8485 minutes at each join. Reversing the middle batch preserves all its internal costs because switching in either direction has the same score. The first join becomes P-019 → P-019 and the second becomes P-005 → P-005. Both jobs at each join still run. The model assumes the setup can stay in place.
+
+The [sequence for three batches](samples/three-batches.csv) contains `3 × 34 = 102` internal transitions plus two joins. The same 105 jobs appear in all three comparisons.
+
+| Plan | Within batches, min | At joins, min | Total, min | Estimated cost at USD 90/h | Family changes |
+|---|---:|---:|---:|---:|---:|
+| File order | 170.89 | 2.17 | 173.05 | USD 259.58 | 75 |
+| Repeat forward | 65.44 | 3.70 | 69.14 | USD 103.70 | 14 |
+| Connected plan, forward → reverse → forward | 65.44 | 0.00 | 65.44 | USD 98.16 | 12 |
+
+Connecting the batches saves another **3.70 estimated minutes** beyond refining each batch separately. Totals use unrounded scores. This assumes continuous work on the same machine with no mandatory reset between batches. Loading, cutting, cleaning and any required restart time are outside the model.
+
+### How does the planner connect different batches?
+
+Batch order is fixed. Jobs stay in their own batches. A route with a slightly higher internal cost can win if its endpoints make the joins cheaper. For example, suppose a middle batch starts after a cube of side 1 and must finish before a cube of side 2. In the [dimension-only test](tests/runs.test.js), switching between cubes of sides `x` and `y` costs `6 × |x − y| / max(x, y)` minutes. The middle order 1 → 2 → 3 costs 5 internally and 2 to return to side 2. Keeping the input order 1 → 3 → 2 costs 6 internally and zero at both joins. That earlier candidate saves a minute overall.
+
+[The batch planner](src/runs.js) solves this choice by dynamic programming. For each batch $b$, let $R_b$ contain every order recorded from round 0 through the requested round, in both directions. Let $W(r)$ be the internal setup time of route $r$, and $t(i,j)$ the [transition time](#scoring-a-transition) between two jobs. Define $C_b(r)$ as the lowest total from batch $b$ to the end when batch $b$ uses route $r$.
+
+The final batch $B$ has no outgoing join, so $C_B(r)=W(r)$. Work backwards one batch at a time.
+
+$$
+C_b(r)=W(r)+\min_{s\in R_{b+1}}\left[t\bigl(\mathrm{last}(r),\mathrm{first}(s)\bigr)+C_{b+1}(s)\right]
+$$
+
+For each route, save the next route that minimizes the join plus all remaining work. Pick the cheapest first route and follow these choices forward. Every join is charged exactly once.
+
+This finds the lowest score **among the retained routes**. The candidate pool includes the input and every previous round, so adding rounds cannot make the connected score worse. The search within a batch is still heuristic. For $B$ batches and at most $K=2(R+1)$ routes per batch after $R$ rounds, connecting them requires at most $(B-1)K^2$ join evaluations and $O(BK)$ stored choices.
+
+The tests compare this recurrence with exhaustive enumeration of all retained routes for a small mixed example. They also check the round history, all 105 job occurrences, boundary charges, output files and input limits.
+
+```sh
+node --test tests/rounds.test.js tests/runs.test.js tests/runs-cli.test.js
+```
 
 ## Synthetic benchmark
 
@@ -121,6 +179,6 @@ The browser considers at most eight groups and skips cuts whose closest pair of 
 
 The planner caches all pair costs and keeps the input order as a candidate. In the demo, it builds 35 greedy routes, starting once from each job and repeatedly appending the closest unused job. It refines each route and the input with 2-opt, repeatedly reversing the segment with the largest improvement. Either endpoint can move. Ties favor earlier input indices. The heuristic has no guarantee of global optimality.
 
-For a mesh of `T` triangles, signature extraction takes `O(T)` time and temporary space. For `n` jobs with bounded tool lists, the matrix takes `O(n²)` time and space. Each greedy start and each 2-opt pass take `O(n²)` time. The search uses at most `2n` passes per candidate and limits the number of starts above 80 jobs.
+For a mesh of `T` triangles, signature extraction takes `O(T)` time and temporary space. For `n` jobs with bounded tool lists, the matrix takes `O(n²)` time and space. Each greedy start, 2-opt pass or fixed-length block search takes `O(n²)` time. The standard search through round 5 uses at most `2n` passes per candidate and limits the number of starts above 80 jobs. Successful block moves in later rounds can trigger additional 2-opt passes.
 
 **For production use**, validate the scoring weights against measured changeovers and review tooling, fixture compatibility, material, tolerances and machine constraints. Different parts can share a signature. Missing process data can understate setup effort. The model omits directional changeovers, processing durations, due dates, precedence and multiple machines. It produces a proposed order for review.

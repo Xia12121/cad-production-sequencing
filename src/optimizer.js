@@ -249,9 +249,9 @@
 
   // Symmetric costs leave interior edges unchanged on reversal. A zero-cost
   // sentinel at index n lets a reversal move either endpoint of this open path.
-  function improve(path, matrix) {
+  function improve(path, matrix, limit = 2 * path.length, canonical = true) {
     const n = path.length;
-    for (let pass = 0; pass < 2 * n; pass++) {
+    for (let pass = 0; pass < limit; pass++) {
       let gain = 0, lo, hi;
       for (let i = n - 2; i >= 0; i--) {
         const left = matrix[i ? path[i - 1] : n];
@@ -273,7 +273,7 @@
         path[hi--] = swap;
       }
     }
-    if (path[0] > path[n - 1]) path.reverse();
+    if (canonical && path[0] > path[n - 1]) path.reverse();
     return path;
   }
 
@@ -300,35 +300,142 @@
     return nearest(costMatrix(parts, parameters(settings)), 0).map(i => parts[i]);
   }
 
-  // Multi-start nearest neighbor + best-improvement 2-opt. Keep the input as
-  // the incumbent, so even a previously optimized sequence cannot get worse.
-  function optimize(parts, settings) {
-    const weights = parameters(settings);
-    const n = parts.length;
-    if (n < 3) return parts.slice();
-    const matrix = costMatrix(parts, weights);
-    function length(path) {
-      let sum = 0;
-      for (let i = 1; i < n; i++) sum += matrix[path[i - 1]][path[i]];
-      return sum;
-    }
-    let best = parts.map((_, i) => i);
-    let score = length(best);
-    if (score === 0) return parts.slice();
-    // Try all starting jobs for typical batches. Limit work on larger imports.
-    const starts = Math.min(n, Math.max(12, Math.floor(80 * (80 / n) ** 2)));
-    for (let i = -1; i < starts; i++) {
-      const seed = i < 0 ? best.slice() : nearest(matrix, Math.round(i * (n - 1) / (starts - 1)));
-      const candidate = improve(seed, matrix);
-      const cost = length(candidate);
+  function length(path, matrix) {
+    let sum = 0;
+    for (let i = 1; i < path.length; i++) sum += matrix[path[i - 1]][path[i]];
+    return sum;
+  }
+
+  // Try every starting job for typical batches. Limit work on larger imports.
+  function startCount(n) {
+    if (n < 3) return 0;
+    return Math.min(n, Math.max(12, Math.floor(80 * (80 / n) ** 2)));
+  }
+
+  function greedySeed(matrix, i, starts) {
+    const n = matrix.length - 1;
+    return nearest(matrix, Math.round(i * (n - 1) / (starts - 1)));
+  }
+
+  // Finish every candidate in place. Keep the input in the comparison so
+  // that an already optimized order cannot get worse.
+  function finish(input, candidates, matrix, remaining) {
+    let best = input;
+    let score = length(best, matrix);
+    for (const path of candidates) {
+      const candidate = improve(path, matrix, remaining);
+      const cost = length(candidate, matrix);
       if (cost < score - EPS || (Math.abs(cost - score) <= EPS && earlier(candidate, best))) {
         best = candidate;
         score = cost;
       }
     }
-    return best.map(i => parts[i]);
+    return best;
   }
 
-  root.Planner = Object.freeze({ defaults, optimize, transition, summarize, signature, nearestFirst });
+  // Multi-start nearest neighbor + best-improvement 2-opt.
+  function optimize(parts, settings) {
+    const weights = parameters(settings);
+    const n = parts.length;
+    if (n < 3) return parts.slice();
+    const matrix = costMatrix(parts, weights);
+    const input = parts.map((_, i) => i);
+    if (length(input, matrix) === 0) return parts.slice();
+    const starts = startCount(n);
+    const candidates = [input.slice()];
+    for (let i = 0; i < starts; i++) candidates.push(greedySeed(matrix, i, starts));
+    return finish(input, candidates, matrix, 2 * n).map(i => parts[i]);
+  }
+
+  // Or-opt: move a contiguous block to a different gap, in either orientation.
+  // Only three edges change. The zero-cost sentinel handles both open ends.
+  // Score the O(n²) moves without copying a path for every possible insertion.
+  function relocate(path, matrix, size) {
+    const n = path.length;
+    let gain = 0, from, to, reverse;
+    for (let i = 0; i + size <= n; i++) {
+      const a = path[i - 1] ?? n, b = path[i], c = path[i + size - 1], d = path[i + size] ?? n;
+      const removed = matrix[a][b] + matrix[c][d] - matrix[a][d];
+      for (let j = 0; j <= n; j++) {
+        if (j >= i && j <= i + size) continue;
+        const l = path[j - 1] ?? n, r = path[j] ?? n;
+        const forward = matrix[l][b] + matrix[c][r];
+        const backward = matrix[l][c] + matrix[b][r];
+        const saved = removed + matrix[l][r] - Math.min(forward, backward);
+        if (saved > gain + EPS) {
+          gain = saved;
+          from = i;
+          to = j;
+          reverse = backward < forward;
+        }
+      }
+    }
+    if (!gain) return;
+    const block = path.splice(from, size);
+    path.splice(to > from ? to - size : to, 0, ...(reverse ? block.reverse() : block));
+    improve(path, matrix);
+  }
+
+  // Each entry is the best complete order found through that round. Compute
+  // stages on a shared population, keeping snapshots separate from working paths.
+  function refine(parts, settings, rounds = 6) {
+    if (!Number.isInteger(rounds) || rounds < 1 || rounds > 12) {
+      throw new RangeError("rounds must be an integer from 1 to 12");
+    }
+    const matrix = costMatrix(parts, parameters(settings));
+    const n = parts.length, starts = startCount(n);
+    const input = parts.map((_, i) => i);
+    const candidates = [input.slice()];
+    let best = input, minutes = length(input, matrix);
+    const trace = [];
+    function record(method) {
+      trace.push({ round: trace.length, order: best.map(i => parts[i]), minutes, method });
+    }
+    function consider(path) {
+      const cost = length(path, matrix);
+      if (cost < minutes - EPS) {
+        best = path.slice();
+        minutes = cost;
+      }
+    }
+    record("File order");
+    for (let round = 1; round <= rounds; round++) {
+      if (round <= 2) {
+        if (n >= 3 && minutes > 0) {
+          const count = round === 1 ? 1 : starts;
+          for (let i = round - 1; i < count; i++) {
+            const seed = greedySeed(matrix, i, starts);
+            candidates.push(seed);
+            consider(seed);
+          }
+        }
+        record(round === 1 ? "Nearest neighbor" : "Multi-start search");
+      } else if (round <= 4) {
+        for (const path of candidates) consider(improve(path, matrix, 1, false));
+        record("2-opt pass " + (round - 2));
+      } else if (round === 5) {
+        // Two passes have already run. Canonicalize ties exactly as optimize().
+        const winner = finish(input, candidates, matrix, 2 * n - 2);
+        const cost = length(winner, matrix);
+        if (cost <= minutes + EPS) {
+          best = winner.slice();
+          // Canonical reversal sums the same edges in the opposite order.
+          // Keep a round-off difference from looking like a regression.
+          minutes = Math.min(cost, minutes);
+        }
+        record("Complete 2-opt");
+      } else {
+        const size = round - 5;
+        for (const path of candidates) {
+          relocate(path, matrix, size);
+          consider(path);
+        }
+        record(size < n ? "Test " + size + "-job moves" : "No larger blocks");
+      }
+    }
+    return trace;
+  }
+
+  root.Planner = Object.freeze({ defaults, optimize, refine, transition, summarize, signature, nearestFirst });
   if (typeof module !== "undefined" && module.exports) module.exports = root.Planner;
 })(globalThis);
