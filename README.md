@@ -1,6 +1,6 @@
 # From STEP files to a production sequence
 
-**80 different designs. Five product families. Two rounds of sequencing.** Grouping the parts cuts family changes from 57 to 4. Reordering the 16 designs inside each family saves another **19.46 minutes of estimated setup**, even though the number of family changes stays at four.
+Making a cup lid, then a phone stand, then another lid can mean setting up the same machine for lids twice. To avoid repeated setups, we group a CAD agent’s STEP files into product families by geometry. We then use differences in shape and size to estimate setup time between jobs and reorder each family to reduce the total. In our **80-design simulation**, grouping cut the number of switches between families from **57 to 4** and reduced estimated setup time from 122.02 to 55.02 minutes. Reordering within families brought it down to **35.56 minutes**, a **70.9% reduction** compared with producing the parts in file order.
 
 https://github.com/user-attachments/assets/4a5d758d-6c5f-4c5e-a692-d0e1ad2ea88d
 
