@@ -1,0 +1,157 @@
+[
+  {
+    "id": "A",
+    "quantity": 100,
+    "parts": [
+      {
+        "step": 1,
+        "operation": "Prepare bodies",
+        "spec": "steel / 72x188 mm / 63 mm"
+      },
+      {
+        "step": 2,
+        "operation": "Form necks",
+        "spec": "steel / 72x188 mm / 63 mm / seat=63 mm"
+      },
+      {
+        "step": 3,
+        "operation": "Prepare seals",
+        "spec": "63 mm"
+      },
+      {
+        "step": 4,
+        "operation": "Prepare lids",
+        "spec": "63 mm / straw"
+      },
+      {
+        "step": 6,
+        "operation": "Fit sleeves",
+        "spec": "steel / 72x188 mm / sleeve / custom=A"
+      }
+    ]
+  },
+  {
+    "id": "B",
+    "quantity": 100,
+    "parts": [
+      {
+        "step": 1,
+        "operation": "Prepare bodies",
+        "spec": "steel / 72x188 mm / 63 mm"
+      },
+      {
+        "step": 2,
+        "operation": "Form necks",
+        "spec": "steel / 72x188 mm / 63 mm / seat=63 mm"
+      },
+      {
+        "step": 3,
+        "operation": "Prepare seals",
+        "spec": "63 mm"
+      },
+      {
+        "step": 4,
+        "operation": "Prepare lids",
+        "spec": "63 mm / screw"
+      },
+      {
+        "step": 5,
+        "operation": "Finish or print",
+        "spec": "steel / 72x188 mm / 63 mm / matte / custom=B"
+      }
+    ]
+  },
+  {
+    "id": "C",
+    "quantity": 100,
+    "parts": [
+      {
+        "step": 1,
+        "operation": "Prepare bodies",
+        "spec": "steel / 72x188 mm / 63 mm"
+      },
+      {
+        "step": 2,
+        "operation": "Form necks",
+        "spec": "steel / 72x188 mm / 63 mm / seat=63 mm"
+      },
+      {
+        "step": 3,
+        "operation": "Prepare seals",
+        "spec": "63 mm"
+      },
+      {
+        "step": 4,
+        "operation": "Prepare lids",
+        "spec": "63 mm / flip"
+      },
+      {
+        "step": 5,
+        "operation": "Finish or print",
+        "spec": "steel / 72x188 mm / 63 mm / powder / custom=C"
+      }
+    ]
+  },
+  {
+    "id": "D",
+    "quantity": 100,
+    "parts": [
+      {
+        "step": 1,
+        "operation": "Prepare bodies",
+        "spec": "plastic / 66x162 mm / 55 mm"
+      },
+      {
+        "step": 2,
+        "operation": "Form necks",
+        "spec": "plastic / 66x162 mm / 55 mm / seat=55 mm"
+      },
+      {
+        "step": 3,
+        "operation": "Prepare seals",
+        "spec": "55 mm"
+      },
+      {
+        "step": 4,
+        "operation": "Prepare lids",
+        "spec": "55 mm / flip"
+      },
+      {
+        "step": 5,
+        "operation": "Finish or print",
+        "spec": "plastic / 66x162 mm / 55 mm / graphic / custom=D"
+      }
+    ]
+  },
+  {
+    "id": "E",
+    "quantity": 100,
+    "parts": [
+      {
+        "step": 1,
+        "operation": "Prepare bodies",
+        "spec": "plastic / 66x162 mm / 55 mm"
+      },
+      {
+        "step": 2,
+        "operation": "Form necks",
+        "spec": "plastic / 66x162 mm / 55 mm / seat=55 mm"
+      },
+      {
+        "step": 3,
+        "operation": "Prepare seals",
+        "spec": "55 mm"
+      },
+      {
+        "step": 4,
+        "operation": "Prepare lids",
+        "spec": "55 mm / screw"
+      },
+      {
+        "step": 5,
+        "operation": "Finish or print",
+        "spec": "plastic / 66x162 mm / 55 mm / logo / custom=E"
+      }
+    ]
+  }
+]

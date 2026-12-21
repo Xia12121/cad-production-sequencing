@@ -1,0 +1,643 @@
+{
+  "settings": {
+    "tolerance_mm": 0.1,
+    "hourly_rate_usd": 90,
+    "operation_reset_min": 12.0,
+    "batch_change_min": 1.0,
+    "material_min": 5.0,
+    "fixture_min": 2.0,
+    "interface_min": 1.0,
+    "style_min": 4.0,
+    "custom_min": 2.0,
+    "qualification_cost_usd": 10.0,
+    "per_unit_delta_usd": 0.0
+  },
+  "model": "illustrative_single_line_setup_only",
+  "batches": [
+    {
+      "step": 1,
+      "operation": "Prepare bodies",
+      "spec": "steel / 72x188 mm / 63 mm",
+      "ids": [
+        "B"
+      ],
+      "quantity": 100,
+      "setup_min": 0,
+      "setup_cost_usd": 0.0,
+      "charges": {}
+    },
+    {
+      "step": 1,
+      "operation": "Prepare bodies",
+      "spec": "steel / 72x188 mm / 64 mm",
+      "ids": [
+        "F"
+      ],
+      "quantity": 100,
+      "setup_min": 2.0,
+      "setup_cost_usd": 3.0,
+      "charges": {
+        "batch_change_min": 1.0,
+        "interface_min": 1.0
+      }
+    },
+    {
+      "step": 2,
+      "operation": "Form necks",
+      "spec": "steel / 72x188 mm / 63 mm / seat=63 mm",
+      "ids": [
+        "B"
+      ],
+      "quantity": 100,
+      "setup_min": 12.0,
+      "setup_cost_usd": 18.0,
+      "charges": {
+        "operation_reset_min": 12.0
+      }
+    },
+    {
+      "step": 2,
+      "operation": "Form necks",
+      "spec": "steel / 72x188 mm / 64 mm / seat=64 mm",
+      "ids": [
+        "F"
+      ],
+      "quantity": 100,
+      "setup_min": 2.0,
+      "setup_cost_usd": 3.0,
+      "charges": {
+        "batch_change_min": 1.0,
+        "interface_min": 1.0
+      }
+    },
+    {
+      "step": 3,
+      "operation": "Prepare seals",
+      "spec": "63 mm",
+      "ids": [
+        "B"
+      ],
+      "quantity": 100,
+      "setup_min": 12.0,
+      "setup_cost_usd": 18.0,
+      "charges": {
+        "operation_reset_min": 12.0
+      }
+    },
+    {
+      "step": 3,
+      "operation": "Prepare seals",
+      "spec": "64 mm",
+      "ids": [
+        "F"
+      ],
+      "quantity": 100,
+      "setup_min": 2.0,
+      "setup_cost_usd": 3.0,
+      "charges": {
+        "batch_change_min": 1.0,
+        "interface_min": 1.0
+      }
+    },
+    {
+      "step": 4,
+      "operation": "Prepare lids",
+      "spec": "63 mm / screw",
+      "ids": [
+        "B"
+      ],
+      "quantity": 100,
+      "setup_min": 12.0,
+      "setup_cost_usd": 18.0,
+      "charges": {
+        "operation_reset_min": 12.0
+      }
+    },
+    {
+      "step": 4,
+      "operation": "Prepare lids",
+      "spec": "64 mm / screw",
+      "ids": [
+        "F"
+      ],
+      "quantity": 100,
+      "setup_min": 2.0,
+      "setup_cost_usd": 3.0,
+      "charges": {
+        "batch_change_min": 1.0,
+        "interface_min": 1.0
+      }
+    },
+    {
+      "step": 5,
+      "operation": "Finish or print",
+      "spec": "steel / 72x188 mm / 63 mm / matte / custom=B",
+      "ids": [
+        "B"
+      ],
+      "quantity": 100,
+      "setup_min": 12.0,
+      "setup_cost_usd": 18.0,
+      "charges": {
+        "operation_reset_min": 12.0
+      }
+    },
+    {
+      "step": 5,
+      "operation": "Finish or print",
+      "spec": "steel / 72x188 mm / 64 mm / matte / custom=F",
+      "ids": [
+        "F"
+      ],
+      "quantity": 100,
+      "setup_min": 4.0,
+      "setup_cost_usd": 6.0,
+      "charges": {
+        "batch_change_min": 1.0,
+        "interface_min": 1.0,
+        "custom_min": 2.0
+      }
+    },
+    {
+      "step": 7,
+      "operation": "Final assembly",
+      "spec": "steel / 72x188 mm / 63 mm / screw / order=B",
+      "ids": [
+        "B"
+      ],
+      "quantity": 100,
+      "setup_min": 12.0,
+      "setup_cost_usd": 18.0,
+      "charges": {
+        "operation_reset_min": 12.0
+      }
+    },
+    {
+      "step": 7,
+      "operation": "Final assembly",
+      "spec": "steel / 72x188 mm / 64 mm / screw / order=F",
+      "ids": [
+        "F"
+      ],
+      "quantity": 100,
+      "setup_min": 2.0,
+      "setup_cost_usd": 3.0,
+      "charges": {
+        "batch_change_min": 1.0,
+        "interface_min": 1.0
+      }
+    }
+  ],
+  "baseline_batches": {
+    "original": [
+      {
+        "step": 1,
+        "operation": "Prepare bodies",
+        "spec": "steel / 72x188 mm / 63 mm",
+        "ids": [
+          "B"
+        ],
+        "quantity": 100,
+        "setup_min": 0,
+        "setup_cost_usd": 0.0,
+        "charges": {}
+      },
+      {
+        "step": 2,
+        "operation": "Form necks",
+        "spec": "steel / 72x188 mm / 63 mm / seat=63 mm",
+        "ids": [
+          "B"
+        ],
+        "quantity": 100,
+        "setup_min": 12.0,
+        "setup_cost_usd": 18.0,
+        "charges": {
+          "operation_reset_min": 12.0
+        }
+      },
+      {
+        "step": 3,
+        "operation": "Prepare seals",
+        "spec": "63 mm",
+        "ids": [
+          "B"
+        ],
+        "quantity": 100,
+        "setup_min": 12.0,
+        "setup_cost_usd": 18.0,
+        "charges": {
+          "operation_reset_min": 12.0
+        }
+      },
+      {
+        "step": 4,
+        "operation": "Prepare lids",
+        "spec": "63 mm / screw",
+        "ids": [
+          "B"
+        ],
+        "quantity": 100,
+        "setup_min": 12.0,
+        "setup_cost_usd": 18.0,
+        "charges": {
+          "operation_reset_min": 12.0
+        }
+      },
+      {
+        "step": 5,
+        "operation": "Finish or print",
+        "spec": "steel / 72x188 mm / 63 mm / matte / custom=B",
+        "ids": [
+          "B"
+        ],
+        "quantity": 100,
+        "setup_min": 12.0,
+        "setup_cost_usd": 18.0,
+        "charges": {
+          "operation_reset_min": 12.0
+        }
+      },
+      {
+        "step": 7,
+        "operation": "Final assembly",
+        "spec": "steel / 72x188 mm / 63 mm / screw / order=B",
+        "ids": [
+          "B"
+        ],
+        "quantity": 100,
+        "setup_min": 12.0,
+        "setup_cost_usd": 18.0,
+        "charges": {
+          "operation_reset_min": 12.0
+        }
+      },
+      {
+        "step": 1,
+        "operation": "Prepare bodies",
+        "spec": "steel / 72x188 mm / 64 mm",
+        "ids": [
+          "F"
+        ],
+        "quantity": 100,
+        "setup_min": 12.0,
+        "setup_cost_usd": 18.0,
+        "charges": {
+          "operation_reset_min": 12.0
+        }
+      },
+      {
+        "step": 2,
+        "operation": "Form necks",
+        "spec": "steel / 72x188 mm / 64 mm / seat=64 mm",
+        "ids": [
+          "F"
+        ],
+        "quantity": 100,
+        "setup_min": 12.0,
+        "setup_cost_usd": 18.0,
+        "charges": {
+          "operation_reset_min": 12.0
+        }
+      },
+      {
+        "step": 3,
+        "operation": "Prepare seals",
+        "spec": "64 mm",
+        "ids": [
+          "F"
+        ],
+        "quantity": 100,
+        "setup_min": 12.0,
+        "setup_cost_usd": 18.0,
+        "charges": {
+          "operation_reset_min": 12.0
+        }
+      },
+      {
+        "step": 4,
+        "operation": "Prepare lids",
+        "spec": "64 mm / screw",
+        "ids": [
+          "F"
+        ],
+        "quantity": 100,
+        "setup_min": 12.0,
+        "setup_cost_usd": 18.0,
+        "charges": {
+          "operation_reset_min": 12.0
+        }
+      },
+      {
+        "step": 5,
+        "operation": "Finish or print",
+        "spec": "steel / 72x188 mm / 64 mm / matte / custom=F",
+        "ids": [
+          "F"
+        ],
+        "quantity": 100,
+        "setup_min": 12.0,
+        "setup_cost_usd": 18.0,
+        "charges": {
+          "operation_reset_min": 12.0
+        }
+      },
+      {
+        "step": 7,
+        "operation": "Final assembly",
+        "spec": "steel / 72x188 mm / 64 mm / screw / order=F",
+        "ids": [
+          "F"
+        ],
+        "quantity": 100,
+        "setup_min": 12.0,
+        "setup_cost_usd": 18.0,
+        "charges": {
+          "operation_reset_min": 12.0
+        }
+      }
+    ],
+    "batched": [
+      {
+        "step": 1,
+        "operation": "Prepare bodies",
+        "spec": "steel / 72x188 mm / 63 mm",
+        "ids": [
+          "B"
+        ],
+        "quantity": 100,
+        "setup_min": 0,
+        "setup_cost_usd": 0.0,
+        "charges": {}
+      },
+      {
+        "step": 1,
+        "operation": "Prepare bodies",
+        "spec": "steel / 72x188 mm / 64 mm",
+        "ids": [
+          "F"
+        ],
+        "quantity": 100,
+        "setup_min": 2.0,
+        "setup_cost_usd": 3.0,
+        "charges": {
+          "batch_change_min": 1.0,
+          "interface_min": 1.0
+        }
+      },
+      {
+        "step": 2,
+        "operation": "Form necks",
+        "spec": "steel / 72x188 mm / 63 mm / seat=63 mm",
+        "ids": [
+          "B"
+        ],
+        "quantity": 100,
+        "setup_min": 12.0,
+        "setup_cost_usd": 18.0,
+        "charges": {
+          "operation_reset_min": 12.0
+        }
+      },
+      {
+        "step": 2,
+        "operation": "Form necks",
+        "spec": "steel / 72x188 mm / 64 mm / seat=64 mm",
+        "ids": [
+          "F"
+        ],
+        "quantity": 100,
+        "setup_min": 2.0,
+        "setup_cost_usd": 3.0,
+        "charges": {
+          "batch_change_min": 1.0,
+          "interface_min": 1.0
+        }
+      },
+      {
+        "step": 3,
+        "operation": "Prepare seals",
+        "spec": "63 mm",
+        "ids": [
+          "B"
+        ],
+        "quantity": 100,
+        "setup_min": 12.0,
+        "setup_cost_usd": 18.0,
+        "charges": {
+          "operation_reset_min": 12.0
+        }
+      },
+      {
+        "step": 3,
+        "operation": "Prepare seals",
+        "spec": "64 mm",
+        "ids": [
+          "F"
+        ],
+        "quantity": 100,
+        "setup_min": 2.0,
+        "setup_cost_usd": 3.0,
+        "charges": {
+          "batch_change_min": 1.0,
+          "interface_min": 1.0
+        }
+      },
+      {
+        "step": 4,
+        "operation": "Prepare lids",
+        "spec": "63 mm / screw",
+        "ids": [
+          "B"
+        ],
+        "quantity": 100,
+        "setup_min": 12.0,
+        "setup_cost_usd": 18.0,
+        "charges": {
+          "operation_reset_min": 12.0
+        }
+      },
+      {
+        "step": 4,
+        "operation": "Prepare lids",
+        "spec": "64 mm / screw",
+        "ids": [
+          "F"
+        ],
+        "quantity": 100,
+        "setup_min": 2.0,
+        "setup_cost_usd": 3.0,
+        "charges": {
+          "batch_change_min": 1.0,
+          "interface_min": 1.0
+        }
+      },
+      {
+        "step": 5,
+        "operation": "Finish or print",
+        "spec": "steel / 72x188 mm / 63 mm / matte / custom=B",
+        "ids": [
+          "B"
+        ],
+        "quantity": 100,
+        "setup_min": 12.0,
+        "setup_cost_usd": 18.0,
+        "charges": {
+          "operation_reset_min": 12.0
+        }
+      },
+      {
+        "step": 5,
+        "operation": "Finish or print",
+        "spec": "steel / 72x188 mm / 64 mm / matte / custom=F",
+        "ids": [
+          "F"
+        ],
+        "quantity": 100,
+        "setup_min": 4.0,
+        "setup_cost_usd": 6.0,
+        "charges": {
+          "batch_change_min": 1.0,
+          "interface_min": 1.0,
+          "custom_min": 2.0
+        }
+      },
+      {
+        "step": 7,
+        "operation": "Final assembly",
+        "spec": "steel / 72x188 mm / 63 mm / screw / order=B",
+        "ids": [
+          "B"
+        ],
+        "quantity": 100,
+        "setup_min": 12.0,
+        "setup_cost_usd": 18.0,
+        "charges": {
+          "operation_reset_min": 12.0
+        }
+      },
+      {
+        "step": 7,
+        "operation": "Final assembly",
+        "spec": "steel / 72x188 mm / 64 mm / screw / order=F",
+        "ids": [
+          "F"
+        ],
+        "quantity": 100,
+        "setup_min": 2.0,
+        "setup_cost_usd": 3.0,
+        "charges": {
+          "batch_change_min": 1.0,
+          "interface_min": 1.0
+        }
+      }
+    ]
+  },
+  "bom": [
+    {
+      "id": "B",
+      "quantity": 100,
+      "parts": [
+        {
+          "step": 1,
+          "operation": "Prepare bodies",
+          "spec": "steel / 72x188 mm / 63 mm"
+        },
+        {
+          "step": 2,
+          "operation": "Form necks",
+          "spec": "steel / 72x188 mm / 63 mm / seat=63 mm"
+        },
+        {
+          "step": 3,
+          "operation": "Prepare seals",
+          "spec": "63 mm"
+        },
+        {
+          "step": 4,
+          "operation": "Prepare lids",
+          "spec": "63 mm / screw"
+        },
+        {
+          "step": 5,
+          "operation": "Finish or print",
+          "spec": "steel / 72x188 mm / 63 mm / matte / custom=B"
+        }
+      ]
+    },
+    {
+      "id": "F",
+      "quantity": 100,
+      "parts": [
+        {
+          "step": 1,
+          "operation": "Prepare bodies",
+          "spec": "steel / 72x188 mm / 64 mm"
+        },
+        {
+          "step": 2,
+          "operation": "Form necks",
+          "spec": "steel / 72x188 mm / 64 mm / seat=64 mm"
+        },
+        {
+          "step": 3,
+          "operation": "Prepare seals",
+          "spec": "64 mm"
+        },
+        {
+          "step": 4,
+          "operation": "Prepare lids",
+          "spec": "64 mm / screw"
+        },
+        {
+          "step": 5,
+          "operation": "Finish or print",
+          "spec": "steel / 72x188 mm / 64 mm / matte / custom=F"
+        }
+      ]
+    }
+  ],
+  "comparison": {
+    "original": {
+      "batch_count": 12,
+      "changeovers": 11,
+      "operation_changes": 11,
+      "setup_min": 132.0,
+      "setup_cost_usd": 198.0
+    },
+    "batched": {
+      "batch_count": 12,
+      "changeovers": 11,
+      "operation_changes": 5,
+      "setup_min": 74.0,
+      "setup_cost_usd": 111.0
+    },
+    "optimized": {
+      "batch_count": 12,
+      "changeovers": 11,
+      "operation_changes": 5,
+      "setup_min": 74.0,
+      "setup_cost_usd": 111.0
+    }
+  },
+  "suggestions": [
+    {
+      "id": "F",
+      "from_mm": 64,
+      "to_mm": 63,
+      "scenario": {
+        "batch_count": 8,
+        "changeovers": 7,
+        "operation_changes": 5,
+        "setup_min": 64.0,
+        "setup_cost_usd": 96.0
+      },
+      "gross_saving_usd": 15.0,
+      "extra_cost_usd": 10.0,
+      "net_saving_usd": 5.0,
+      "requires_engineering_review": true,
+      "applied": false,
+      "note": "One change only. Rebuild and verify body, neck, seal and lid before approval."
+    }
+  ]
+}

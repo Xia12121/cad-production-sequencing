@@ -1,0 +1,14 @@
+{"utc":"2026-12-21T23:31:02.765+00:00","action":"call.inspect_orders","data":{"id":""}}
+{"utc":"2026-12-21T23:31:04.900+00:00","action":"read_step","data":{"id":"A","solids":13,"neck_mm":63.0,"gasket_mm":63.0,"lid_mm":63.0}}
+{"utc":"2026-12-21T23:31:06.067+00:00","action":"read_step","data":{"id":"B","solids":8,"neck_mm":63.0,"gasket_mm":63.0,"lid_mm":63.0}}
+{"utc":"2026-12-21T23:31:07.539+00:00","action":"read_step","data":{"id":"C","solids":12,"neck_mm":62.7,"gasket_mm":63.0,"lid_mm":63.0}}
+{"utc":"2026-12-21T23:31:13.464+00:00","action":"read_step","data":{"id":"D","solids":31,"neck_mm":55.0,"gasket_mm":55.0,"lid_mm":55.0}}
+{"utc":"2026-12-21T23:31:15.023+00:00","action":"read_step","data":{"id":"E","solids":15,"neck_mm":55.0,"gasket_mm":55.0,"lid_mm":55.0}}
+{"utc":"2026-12-21T23:31:15.025+00:00","action":"call.discover_families","data":{"id":""}}
+{"utc":"2026-12-21T23:31:15.030+00:00","action":"family_check","data":{"pending":["C"],"groups":27}}
+{"utc":"2026-12-21T23:31:15.032+00:00","action":"call.lookup_evidence","data":{"id":"C"}}
+{"utc":"2026-12-21T23:31:15.034+00:00","action":"evidence","data":{"id":"C","peers":["A","B"],"issues":["neck"],"blocked_by":[]}}
+{"utc":"2026-12-21T23:31:15.036+00:00","action":"call.repair_interface","data":{"id":"C"}}
+{"utc":"2026-12-21T23:31:16.561+00:00","action":"verified_repair","data":{"id":"C","field":"neck","before_mm":62.7,"after_mm":63.0,"reference_id":"A","eligible_peers":["A","B"],"verified":true}}
+{"utc":"2026-12-21T23:31:16.585+00:00","action":"call.plan_production","data":{"id":""}}
+{"utc":"2026-12-21T23:31:16.588+00:00","action":"plan_ready","data":{"batch_count":21,"changeovers":20,"operation_changes":6,"setup_min":159.0,"setup_cost_usd":238.5}}

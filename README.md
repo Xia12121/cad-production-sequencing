@@ -1,106 +1,78 @@
-# From STEP files to a production sequence
+# Manufacturing Agent
 
-AI-assisted design enables teams to develop more product variants in less time. Producing that variety in small batches can be costly because each change of tools or fixtures interrupts production, and the setup cost is spread over relatively few units. Scheduling similar products back to back can reduce these interruptions by allowing consecutive jobs to share the same machine setup. We use a two-stage method that first groups products by geometric similarity and then refines the production sequence within each group. In a simulation with 80 designs, this method reduced switches between product families from 57 to 4 and cut estimated changeover time from 122.02 to 35.56 minutes, a **70.9% reduction** compared with the original sequence.
+**[Download the offline demo](https://raw.githubusercontent.com/Xia12121/cad-production-sequencing/main/demo.zip)** · [中文指南](docs/guide.zh-CN.md) · [Five tool calls](demo-data/step-demo/trace.jsonl) · [Production sequence](demo-data/step-demo/sequence.csv)
 
-https://github.com/user-attachments/assets/4a5d758d-6c5f-4c5e-a692-d0e1ad2ea88d
+Five orders call for 100 bottles each. The travel bottle has a **62.7 mm** neck, but its lid and seal require **63 mm**. Can the agent fix the mismatch while preserving the customer's flip lid and powder coat? What happens if the customer explicitly locks the neck?
 
-[**Watch the full explanation · 3:04**](#how-it-works) · [**Download the overview · 0:54**](overview-1080p.mp4?raw=true) · [**Interactive demo · ZIP**](demo.zip?raw=true) · [**80-job CSV**](samples/eighty/sequence.csv) · [**Numbered STEP files**](samples/eighty/Ordered-STEP.zip?raw=true)
+Unzip the download and open **`demo.html`** in a browser. Select bottle C, switch to the exploded view and step through the five recorded DeepSeek calls. Choose **Locked neck** to see the two-order case that stops for human review. The English and Chinese replay works offline without an API key. The 3D previews illustrate the design parameters. The archive also includes the original STEP assemblies and the repaired C model.
 
-## Try both rounds
+![Exploded views of the five bottle assemblies, grouped into two body sizes](docs/bottle-step.jpg)
 
-1. Extract [demo.zip](demo.zip?raw=true) and open **demo.html** in a desktop browser. Everything runs offline.
-2. Select **Group by family**. The 80 silver models move into five rows. Once they settle, color identifies each family. The designs inside each row still follow their original file order.
-3. Select **Refine within families**. Watch each row change while the family order stays fixed. Select **Cup lids** to compare both orders side by side, or drag any design in the detail view to rotate it.
-4. Select **Export refined CSV** for the 80 jobs in production order. **Replay both rounds** returns to the mixed input and runs the complete animation.
+## Who decides what?
 
-![Silver STEP models group into five families. All five families then undergo a second round of sequencing.](docs/sequence.gif)
+| Round | Recorded action | What the software controls |
+| --- | --- | --- |
+| 1 · Inspect | DeepSeek calls `inspect_orders`. | CadQuery reads five named STEP files, checks the templates and measures 79 solids. |
+| 2 · Group | DeepSeek calls `discover_families`. | Python groups A, B and C together, groups D and E together, and flags C for exceeding the ±0.1 mm tolerance. |
+| 3 · Check | DeepSeek asks for evidence on C. | The tool returns the customer brief, interface measurements, edit permissions and two eligible references, A and B. |
+| 4 · Repair | DeepSeek chooses repair and names A as the reference. | The tool enforces C's declared 63 mm target, rebuilds C and checks the remaining parts. Either eligible reference would give the same geometry. |
+| 5 · Plan | DeepSeek triggers production planning. | Python batches compatible parts and sequences operations for 500 finished bottles. |
 
-| Same 80 jobs | Family changes | Mean match between neighbors | Estimated setup |
-|---|---:|---:|---:|
-| File order | 57 | 74.26% | 122.02 min |
-| Round 1 · Group by family | 4 | 88.39% | 55.02 min |
-| **Round 2 · Refine within each family** | **4** | **92.50%** | **35.56 min** |
+Compare the [original C](examples/step/C-before.step), [interface close-up](docs/bottle-fit.jpg), [repair evidence](demo-data/step-demo/refinement.json) and [verified C](demo-data/step-demo/C-after.step). In the [locked case](demo-data/lock-check/), the code disables repair and DeepSeek requests review in round four. The batch receives no production plan.
 
-The second round lowers estimated setup by **35.4% relative to grouping alone**. At the example rate of USD 90 per hour, that is USD 29.19 per 80-job run. These figures compare a model of changeovers on one machine. The [STEP files](samples/eighty/step) are synthetic. Actual savings require measured setup times and shop validation.
+## What changed in the schedule?
 
-## How it works
+| Strategy | Simulated setup time |
+| --- | ---: |
+| Finish each order separately | 348 min |
+| Batch compatible parts by operation | 162 min |
+| Also reorder batches within each operation | 159 min |
 
-https://github.com/user-attachments/assets/bba5f219-aafa-4e6d-8cd3-5abcff898c67
+The planner creates **21 operation batches**. Grouping screw lids together and flip lids together saves the last three minutes. Most of the difference comes from the assumed 12-minute reset between operations on a single line. See the [planning assumptions](docs/planning.md) and [full comparison](demo-data/step-demo/plan.json).
 
-[Download the full explanation](explanation-1080p.mp4?raw=true) · [Film chapters and demo guide](GUIDE.md#present-the-demo) · [Equations and implementation](ALGORITHM.md#worked-example-from-the-film)
+The [rules-only run](demo-data/rules/) produced the same repair record and production sequence. This example demonstrates how the model uses constrained tools. The timing comparison measures scheduling strategies.
 
-The animation uses the same meshes, pairwise costs and production order as the interactive demo. Both cuts have on-screen explanations, instrumental music and no narration. **Round 1 begins at 1:29. Round 2 begins at 1:41. All five family sequences play from 2:04.**
+## Run the agent
 
-### Measure the differences between two designs
+Tested on Linux x86-64 with Python 3.12 and CadQuery 2.6.1. Install Git and either uv or Python 3.12 with venv support. The initial setup downloads the [pinned dependencies](requirements.lock).
 
-The [STEP reader](src/cad.js) converts surfaces to triangles. The [feature extractor](src/optimizer.js) measures 21 shape features, surface area and volume. With 80 parts, there are `80 × 79 ÷ 2 = 3,160` unique pairs.
-
-![The carry loop and flip top differ above the same 90 mm opening. Their weighted geometric match is 96.04%.](docs/lid-comparison.jpg)
-
-For the carry loop lid P-004 and the flip top P-007, the shape match contributes 57.22 points, size contributes 24.35 and compactness contributes 14.47. Their total is **96.04%**. Shape carries 60% of the weight, size 25% and compactness 15%. Size is the square root of surface area. Compactness is volume divided by size cubed.
-
-The demo assumes a six-minute setup at a 0% match. For these lids, that gives about **14 seconds**.
-
-$$
-t(i,j)=6\,\text{min}\times(1-S_{ij})=6\,\text{min}\times(1-0.9604)
-$$
-
-### Round 1 · Which designs belong together?
-
-[Average-linkage hierarchical clustering](src/groups.js) starts with one group per model. It combines the geometric gap with a comparison of the three sorted bounding-box dimensions. The closest two groups merge, then the planner recomputes their distance to each other group as the mean across all pairs.
-
-$$
-d(i,j)=\frac{2(1-S_{ij})+\text{box gap}_{ij}}{3}
-$$
-
-The two lids have a geometry gap of 3.96% and a box gap of 0.68%. Their clustering distance is about 2.9%. The angled straw lid has distances of 4.67% and 3.79% to these two lids, giving an average of **4.23%**.
-
-![The tree of 80 designs. Five groups give the highest average silhouette score.](docs/clustering.jpg)
-
-For each candidate cut, the **silhouette score** compares each design's fit with its own group and its nearest other group. Five groups give the highest average score, **0.635**. This sample produces 16 designs per group without a size constraint. The reference labels name the groups after clustering. The demo fixes the order of the five families for both rounds.
-
-### Round 2 · Which part should come next inside a family?
-
-The [family planner](src/family-refine.js) tries all 16 starting designs for each family. It builds a route by repeatedly choosing the unused design with the lowest setup time. It then tests reversing sections of the order, a move called **2-opt**. It also refines the original order.
-
-![Sixteen different cup lids in the refined order. Estimated setup inside this family falls from 10.46 to 6.97 minutes.](docs/lids.jpg)
-
-In the film, the planner reverses three lids. The two links inside the reversed section cost the same in either direction. Only the links at the ends change.
-
-| Cup lid example | Five consecutive jobs | Setup for all 16 lids |
-|---|---|---:|
-| Before | 066 → 074 → 075 → 077 → 078 | 10.46 min |
-| After one reversal | 066 → 077 → 075 → 074 → 078 | 10.01 min |
-| After the full search | [See jobs 17–32](samples/eighty/sequence.csv) | **6.97 min** |
-
-The planner compares the original and refined routes in both directions. Dynamic programming picks the lowest total among those candidates, including the **four transitions between families**. The search keeps all 80 designs, makes each once and does not guarantee a global optimum.
-
-| Production positions | Family | After grouping | After refinement |
-|---|---|---:|---:|
-| 01–16 | Drawer pulls | 10.52 min | 6.30 min |
-| 17–32 | Cup lids | 10.46 min | 6.97 min |
-| 33–48 | Phone stands | 8.15 min | 4.59 min |
-| 49–64 | Desk trays | 7.28 min | 4.49 min |
-| 65–80 | Bottles | 11.25 min | 6.80 min |
-| 4 transitions | Between families | 7.36 min | 6.40 min |
-| **79 transitions** | **Total** | **55.02 min** | **35.56 min** |
-
-Totals use unrounded scores. The model excludes initial setup, machining time, deadlines and capacity constraints.
-
-## Reproduce the result
-
-Run from the repository root with Node.js 20 or later. The CLI and unit tests need no package installation.
-
-```sh
-node sequence.js samples/eighty/step --families \
-  --family-order P-001,P-004,P-009,P-002,P-012 --copy-step --out family-plan
-node --test tests/*.test.js
+```bash
+git clone https://github.com/Xia12121/cad-production-sequencing.git
+cd cad-production-sequencing
+./scripts/setup.sh
 ```
 
-Each ID in `--family-order` identifies a group by one of its members. It leaves the choice of starting job open. The command produces `family-plan/sequence.csv`, `family-plan/plan.json` and `family-plan/ordered/`. The [bundled export](samples/eighty/Ordered-STEP.zip?raw=true) also includes the synthetic design names.
+Start with the local policy. This command reads the five supplied STEP files and requires no model credentials.
 
-For your own files, run `node sequence.js path/to/step --families --copy-step --out my-plan`. Omitting `--family-order` uses the order in which groups first appear. An optional [process table](GUIDE.md) can supply known family assignments.
+```bash
+./agent run examples/from_step.json --policy rules --out runs/local
+.venv/bin/python scripts/check_run.py runs/local
+```
 
-The companion **planner.html** in the same ZIP supports [STEP imports](GUIDE.md#use-a-new-batch), the original 35-part benchmark, cost settings and [continuous production across batches](GUIDE.md#plan-batches). Those tools can be used separately from the 80-part demonstration.
+Open `runs/local/report.html` and inspect `verified/`, `bom.json` and `sequence.csv`. Use a fresh output directory for each run or omit `--out` to generate a timestamped directory.
 
-[Rebuild the animation](GUIDE.md#rebuild-the-film) · [Technical notes](ALGORITHM.md) · [Third-party credits](GUIDE.md#files-and-credits)
+### Live DeepSeek run
+
+Set `DEEPSEEK_API_KEY` in your shell and run the following command. The default model is `deepseek-v4-pro`. Live calls incur API charges. The API receives tool definitions, order identifiers, measurements, relevant customer requests, locks and candidate references. STEP files and the run database stay local. Review any sensitive order data before running.
+
+```bash
+./agent run examples/from_step.json --out runs/deepseek
+```
+
+Use [examples/locked.json](examples/locked.json) for the review case. A hold returns exit code 2. Check `status.json` for the outcome and `trace.jsonl` for the sequence of calls.
+
+### Other experiments and checks
+
+```bash
+# Scan 20 anonymous STEP designs locally without modifying geometry.
+./agent scan examples/blind20
+
+# Evaluate an optional change to a shared interface without applying it.
+./agent run examples/feedback.json --policy rules
+
+# Run tests and rebuild the offline replay from the included records.
+.venv/bin/python -m unittest discover -s tests -v
+.venv/bin/python scripts/build_demo.py
+```
+
+The editable example supports one family of parameterized cylindrical bottles. [Anonymous STEP analysis](docs/step.md) is read-only. All orders and costs are illustrative. Actual sealing, thread fit, safety and factory performance require independent engineering validation.

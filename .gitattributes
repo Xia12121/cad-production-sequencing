@@ -1,12 +1,8 @@
-*.step -text
-*.mp4 binary
-*.wasm binary
-*.woff2 binary
-*.gif binary
+*.step -text -whitespace linguist-generated=true
 *.jpg binary
+*.woff2 binary
 *.zip binary
+*.csv -text whitespace=cr-at-eol
 demo.html linguist-generated=true
-samples/meshes.json linguist-generated=true
-vendor/** linguist-vendored
-planner.html linguist-generated=true
-samples/eighty/meshes.json linguist-generated=true
+web/assets/** linguist-vendored
+demo-data/** linguist-generated=true

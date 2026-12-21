@@ -1,0 +1,55 @@
+{
+  "products": [
+    {
+      "id": "B",
+      "material": "steel",
+      "diameter": 72,
+      "height": 188,
+      "neck": 63,
+      "target": 63,
+      "lid": "screw",
+      "gasket": 63,
+      "finish": "matte",
+      "accessory": "none",
+      "prompt": "Premium insulated office bottle with a screw cap and matte finish.",
+      "qty": 100,
+      "locked": [
+        "finish",
+        "lid",
+        "accessory"
+      ],
+      "auto_repair": [
+        "neck",
+        "gasket"
+      ]
+    },
+    {
+      "id": "F",
+      "material": "steel",
+      "diameter": 72,
+      "height": 188,
+      "neck": 64,
+      "target": 64,
+      "lid": "screw",
+      "gasket": 64,
+      "finish": "matte",
+      "accessory": "none",
+      "prompt": "Either 63 or 64 mm is acceptable after engineering review.",
+      "qty": 100,
+      "locked": [
+        "finish"
+      ],
+      "auto_repair": [
+        "neck",
+        "gasket"
+      ],
+      "alternatives": [
+        63
+      ]
+    }
+  ],
+  "settings": {
+    "tolerance_mm": 0.1,
+    "hourly_rate_usd": 90
+  }
+}

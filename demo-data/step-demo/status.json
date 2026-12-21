@@ -1,0 +1,27 @@
+{
+  "status": "planned",
+  "policy": "deepseek",
+  "model": "deepseek-v4-pro",
+  "rounds": 5,
+  "usage": {
+    "prompt_tokens": 4093,
+    "completion_tokens": 317,
+    "total_tokens": 4410
+  },
+  "designs": 5,
+  "changes": [
+    {
+      "id": "C",
+      "field": "neck",
+      "before_mm": 62.7,
+      "after_mm": 63.0,
+      "reference_id": "A",
+      "eligible_peers": [
+        "A",
+        "B"
+      ],
+      "verified": true
+    }
+  ],
+  "reviews": []
+}

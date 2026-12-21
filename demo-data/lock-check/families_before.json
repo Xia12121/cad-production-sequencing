@@ -1,0 +1,263 @@
+[
+  {
+    "level": "platform",
+    "role": "body",
+    "spec": [
+      "steel",
+      72,
+      188,
+      63
+    ],
+    "ids": [
+      "B",
+      "C"
+    ],
+    "count": 2,
+    "commonality": 1.0,
+    "qty": 200,
+    "pending": [
+      "C"
+    ]
+  },
+  {
+    "level": "function",
+    "role": "body",
+    "spec": [],
+    "ids": [
+      "B",
+      "C"
+    ],
+    "count": 2,
+    "commonality": 1.0,
+    "qty": 200,
+    "pending": [
+      "C"
+    ]
+  },
+  {
+    "level": "function",
+    "role": "neck",
+    "spec": [],
+    "ids": [
+      "B",
+      "C"
+    ],
+    "count": 2,
+    "commonality": 1.0,
+    "qty": 200,
+    "pending": [
+      "C"
+    ]
+  },
+  {
+    "level": "function",
+    "role": "gasket",
+    "spec": [],
+    "ids": [
+      "B",
+      "C"
+    ],
+    "count": 2,
+    "commonality": 1.0,
+    "qty": 200,
+    "pending": [
+      "C"
+    ]
+  },
+  {
+    "level": "function",
+    "role": "lid",
+    "spec": [],
+    "ids": [
+      "B",
+      "C"
+    ],
+    "count": 2,
+    "commonality": 1.0,
+    "qty": 200,
+    "pending": [
+      "C"
+    ]
+  },
+  {
+    "level": "family",
+    "role": "body",
+    "spec": [
+      "steel"
+    ],
+    "ids": [
+      "B",
+      "C"
+    ],
+    "count": 2,
+    "commonality": 1.0,
+    "qty": 200,
+    "pending": [
+      "C"
+    ]
+  },
+  {
+    "level": "family",
+    "role": "neck",
+    "spec": [
+      63
+    ],
+    "ids": [
+      "B",
+      "C"
+    ],
+    "count": 2,
+    "commonality": 1.0,
+    "qty": 200,
+    "pending": [
+      "C"
+    ]
+  },
+  {
+    "level": "family",
+    "role": "lid",
+    "spec": [
+      "screw"
+    ],
+    "ids": [
+      "B"
+    ],
+    "count": 1,
+    "commonality": 0.5,
+    "qty": 100,
+    "pending": []
+  },
+  {
+    "level": "spec",
+    "role": "neck",
+    "spec": [
+      "steel",
+      72,
+      188,
+      63,
+      63.0
+    ],
+    "ids": [
+      "B"
+    ],
+    "count": 1,
+    "commonality": 0.5,
+    "qty": 100,
+    "pending": []
+  },
+  {
+    "level": "spec",
+    "role": "gasket",
+    "spec": [
+      63.0
+    ],
+    "ids": [
+      "B",
+      "C"
+    ],
+    "count": 2,
+    "commonality": 1.0,
+    "qty": 200,
+    "pending": [
+      "C"
+    ]
+  },
+  {
+    "level": "spec",
+    "role": "lid",
+    "spec": [
+      "screw",
+      63.0
+    ],
+    "ids": [
+      "B"
+    ],
+    "count": 1,
+    "commonality": 0.5,
+    "qty": 100,
+    "pending": []
+  },
+  {
+    "level": "family",
+    "role": "finish",
+    "spec": [
+      "matte"
+    ],
+    "ids": [
+      "B"
+    ],
+    "count": 1,
+    "commonality": 0.5,
+    "qty": 100,
+    "pending": []
+  },
+  {
+    "level": "family",
+    "role": "lid",
+    "spec": [
+      "flip"
+    ],
+    "ids": [
+      "C"
+    ],
+    "count": 1,
+    "commonality": 0.5,
+    "qty": 100,
+    "pending": [
+      "C"
+    ]
+  },
+  {
+    "level": "spec",
+    "role": "neck",
+    "spec": [
+      "steel",
+      72,
+      188,
+      63,
+      62.7
+    ],
+    "ids": [
+      "C"
+    ],
+    "count": 1,
+    "commonality": 0.5,
+    "qty": 100,
+    "pending": [
+      "C"
+    ]
+  },
+  {
+    "level": "spec",
+    "role": "lid",
+    "spec": [
+      "flip",
+      63.0
+    ],
+    "ids": [
+      "C"
+    ],
+    "count": 1,
+    "commonality": 0.5,
+    "qty": 100,
+    "pending": [
+      "C"
+    ]
+  },
+  {
+    "level": "family",
+    "role": "finish",
+    "spec": [
+      "powder"
+    ],
+    "ids": [
+      "C"
+    ],
+    "count": 1,
+    "commonality": 0.5,
+    "qty": 100,
+    "pending": [
+      "C"
+    ]
+  }
+]

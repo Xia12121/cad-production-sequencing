@@ -1,0 +1,13 @@
+{"utc":"2026-12-21T22:49:00.242+00:00","action":"deepseek","data":{"model":"deepseek-v4-pro","round":1,"tokens":506}}
+{"utc":"2026-12-21T22:49:00.249+00:00","action":"call.inspect_orders","data":{"id":""}}
+{"utc":"2026-12-21T22:49:02.779+00:00","action":"read_step","data":{"id":"B","solids":8,"neck_mm":63.0,"gasket_mm":63.0,"lid_mm":63.0}}
+{"utc":"2026-12-21T22:49:06.261+00:00","action":"read_step","data":{"id":"C","solids":12,"neck_mm":62.7,"gasket_mm":63.0,"lid_mm":63.0}}
+{"utc":"2026-12-21T22:49:07.484+00:00","action":"deepseek","data":{"model":"deepseek-v4-pro","round":2,"tokens":587}}
+{"utc":"2026-12-21T22:49:07.489+00:00","action":"call.discover_families","data":{"id":""}}
+{"utc":"2026-12-21T22:49:07.495+00:00","action":"family_check","data":{"pending":["C"],"groups":16}}
+{"utc":"2026-12-21T22:49:08.880+00:00","action":"deepseek","data":{"model":"deepseek-v4-pro","round":3,"tokens":719}}
+{"utc":"2026-12-21T22:49:08.888+00:00","action":"call.lookup_evidence","data":{"id":"C"}}
+{"utc":"2026-12-21T22:49:08.890+00:00","action":"evidence","data":{"id":"C","peers":["B"],"issues":["neck"],"blocked_by":["customer_lock"]}}
+{"utc":"2026-12-21T22:49:11.851+00:00","action":"deepseek","data":{"model":"deepseek-v4-pro","round":4,"tokens":1172}}
+{"utc":"2026-12-21T22:49:11.856+00:00","action":"call.request_review","data":{"id":"C"}}
+{"utc":"2026-12-21T22:49:11.861+00:00","action":"on_hold","data":{"id":"C","reason":"客户明确要求颈部保持62.7mm且该字段已锁定，与标称目标63.0mm冲突，无法自动修复。","blocked_by":["customer_lock"],"issues":["neck"]}}

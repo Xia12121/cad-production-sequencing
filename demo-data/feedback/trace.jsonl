@@ -1,0 +1,7 @@
+{"utc":"2026-12-21T23:09:44.735+00:00","action":"call.inspect_orders","data":{"id":""}}
+{"utc":"2026-12-21T23:09:49.094+00:00","action":"read_step","data":{"id":"B","solids":8,"neck_mm":63.0,"gasket_mm":63.0,"lid_mm":63.0}}
+{"utc":"2026-12-21T23:09:52.731+00:00","action":"read_step","data":{"id":"F","solids":8,"neck_mm":64.0,"gasket_mm":64.0,"lid_mm":64.0}}
+{"utc":"2026-12-21T23:09:52.738+00:00","action":"call.discover_families","data":{"id":""}}
+{"utc":"2026-12-21T23:09:52.749+00:00","action":"family_check","data":{"pending":[],"groups":17}}
+{"utc":"2026-12-21T23:09:52.758+00:00","action":"call.plan_production","data":{"id":""}}
+{"utc":"2026-12-21T23:09:52.792+00:00","action":"plan_ready","data":{"batch_count":12,"changeovers":11,"operation_changes":5,"setup_min":74.0,"setup_cost_usd":111.0}}

@@ -1,0 +1,25 @@
+{
+  "status": "review",
+  "policy": "deepseek",
+  "model": "deepseek-v4-pro",
+  "rounds": 4,
+  "usage": {
+    "prompt_tokens": 2727,
+    "completion_tokens": 257,
+    "total_tokens": 2984
+  },
+  "designs": 2,
+  "changes": [],
+  "reviews": [
+    {
+      "id": "C",
+      "reason": "客户明确要求颈部保持62.7mm且该字段已锁定，与标称目标63.0mm冲突，无法自动修复。",
+      "blocked_by": [
+        "customer_lock"
+      ],
+      "issues": [
+        "neck"
+      ]
+    }
+  ]
+}

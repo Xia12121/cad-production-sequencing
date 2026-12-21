@@ -1,0 +1,57 @@
+{
+  "changes": [],
+  "reviews": [
+    {
+      "id": "C",
+      "reason": "客户明确要求颈部保持62.7mm且该字段已锁定，与标称目标63.0mm冲突，无法自动修复。",
+      "blocked_by": [
+        "customer_lock"
+      ],
+      "issues": [
+        "neck"
+      ]
+    }
+  ],
+  "evidence": {
+    "C": {
+      "id": "C",
+      "issues": [
+        "neck"
+      ],
+      "declared_target_mm": 63,
+      "tolerance_mm": 0.1,
+      "measurement": {
+        "neck_mm": 62.7,
+        "gasket_mm": 63.0,
+        "lid_mm": 63.0,
+        "body_port_mm": 63.0
+      },
+      "platform": [
+        "steel",
+        72,
+        188,
+        63
+      ],
+      "prompt": "Keep the custom neck at exactly 62.7 mm and retain the flip lid.",
+      "locked": [
+        "neck"
+      ],
+      "peers": [
+        {
+          "id": "B",
+          "neck_mm": 63.0,
+          "gasket_mm": 63.0,
+          "lid_mm": 63.0
+        }
+      ],
+      "authorized_fields": [
+        "neck",
+        "gasket"
+      ],
+      "blocked_by": [
+        "customer_lock"
+      ]
+    }
+  },
+  "pending": []
+}

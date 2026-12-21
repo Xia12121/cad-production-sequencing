@@ -1,0 +1,13 @@
+﻿step,operation,spec,ids,quantity,setup_min,setup_cost_usd
+1,Prepare bodies,steel / 72x188 mm / 63 mm,B,100,0,0.0
+1,Prepare bodies,steel / 72x188 mm / 64 mm,F,100,2.0,3.0
+2,Form necks,steel / 72x188 mm / 63 mm / seat=63 mm,B,100,12.0,18.0
+2,Form necks,steel / 72x188 mm / 64 mm / seat=64 mm,F,100,2.0,3.0
+3,Prepare seals,63 mm,B,100,12.0,18.0
+3,Prepare seals,64 mm,F,100,2.0,3.0
+4,Prepare lids,63 mm / screw,B,100,12.0,18.0
+4,Prepare lids,64 mm / screw,F,100,2.0,3.0
+5,Finish or print,steel / 72x188 mm / 63 mm / matte / custom=B,B,100,12.0,18.0
+5,Finish or print,steel / 72x188 mm / 64 mm / matte / custom=F,F,100,4.0,6.0
+7,Final assembly,steel / 72x188 mm / 63 mm / screw / order=B,B,100,12.0,18.0
+7,Final assembly,steel / 72x188 mm / 64 mm / screw / order=F,F,100,2.0,3.0

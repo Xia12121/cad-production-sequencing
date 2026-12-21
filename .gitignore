@@ -1,19 +1,8 @@
-.DS_Store
-.venv*
+.venv/
+.env*
 __pycache__/
-node_modules/
-build/
-*.zip
-!/Ordered-STEP.zip
-
-# Keep the distributable 1080p films, not local intermediate renders.
-/explanation.mp4
-/overview.mp4
-*.rendering.mp4
-/*.png
 *.pyc
-/result/
-/result-with-process/
-
-!/demo.zip
-!/samples/eighty/Ordered-STEP.zip
+runs/
+*.log
+.ruff_cache/
+.DS_Store

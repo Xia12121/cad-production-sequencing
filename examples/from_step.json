@@ -1,0 +1,128 @@
+{
+  "products": [
+    {
+      "id": "A",
+      "material": "steel",
+      "diameter": 72,
+      "height": 188,
+      "neck": 63,
+      "target": 63,
+      "lid": "straw",
+      "gasket": 63,
+      "finish": "none",
+      "accessory": "sleeve",
+      "prompt": "Leakproof gym bottle, easy drinking, straw lid and silicone sleeve.",
+      "qty": 100,
+      "locked": [
+        "finish",
+        "lid",
+        "accessory"
+      ],
+      "auto_repair": [
+        "neck",
+        "gasket"
+      ],
+      "source_step": "step/A.step"
+    },
+    {
+      "id": "B",
+      "material": "steel",
+      "diameter": 72,
+      "height": 188,
+      "neck": 63,
+      "target": 63,
+      "lid": "screw",
+      "gasket": 63,
+      "finish": "matte",
+      "accessory": "none",
+      "prompt": "Premium insulated office bottle with a screw cap and matte finish.",
+      "qty": 100,
+      "locked": [
+        "finish",
+        "lid",
+        "accessory"
+      ],
+      "auto_repair": [
+        "neck",
+        "gasket"
+      ],
+      "source_step": "step/B.step"
+    },
+    {
+      "id": "C",
+      "material": "steel",
+      "diameter": 72,
+      "height": 188,
+      "neck": 62.7,
+      "target": 63,
+      "lid": "flip",
+      "gasket": 63,
+      "finish": "powder",
+      "accessory": "none",
+      "prompt": "Travel bottle for the car cup holder. Keep the flip lid and powder coat. Use the standard 63 mm interface.",
+      "qty": 100,
+      "locked": [
+        "finish",
+        "lid",
+        "accessory"
+      ],
+      "auto_repair": [
+        "neck",
+        "gasket"
+      ],
+      "source_step": "step/C-before.step"
+    },
+    {
+      "id": "D",
+      "material": "plastic",
+      "diameter": 66,
+      "height": 162,
+      "neck": 55,
+      "target": 55,
+      "lid": "flip",
+      "gasket": 55,
+      "finish": "graphic",
+      "accessory": "none",
+      "prompt": "Lightweight children's bottle with a flip lid and printed graphic.",
+      "qty": 100,
+      "locked": [
+        "finish",
+        "lid",
+        "accessory"
+      ],
+      "auto_repair": [
+        "neck",
+        "gasket"
+      ],
+      "source_step": "step/D.step"
+    },
+    {
+      "id": "E",
+      "material": "plastic",
+      "diameter": 66,
+      "height": 162,
+      "neck": 55,
+      "target": 55,
+      "lid": "screw",
+      "gasket": 55,
+      "finish": "logo",
+      "accessory": "none",
+      "prompt": "Inexpensive branded event giveaway with a screw lid and printed logo.",
+      "qty": 100,
+      "locked": [
+        "finish",
+        "lid",
+        "accessory"
+      ],
+      "auto_repair": [
+        "neck",
+        "gasket"
+      ],
+      "source_step": "step/E.step"
+    }
+  ],
+  "settings": {
+    "tolerance_mm": 0.1,
+    "hourly_rate_usd": 90
+  }
+}

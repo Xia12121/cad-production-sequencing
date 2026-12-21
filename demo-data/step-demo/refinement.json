@@ -1,0 +1,65 @@
+{
+  "changes": [
+    {
+      "id": "C",
+      "field": "neck",
+      "before_mm": 62.7,
+      "after_mm": 63.0,
+      "reference_id": "A",
+      "eligible_peers": [
+        "A",
+        "B"
+      ],
+      "verified": true
+    }
+  ],
+  "reviews": [],
+  "evidence": {
+    "C": {
+      "id": "C",
+      "issues": [
+        "neck"
+      ],
+      "declared_target_mm": 63,
+      "tolerance_mm": 0.1,
+      "measurement": {
+        "neck_mm": 62.7,
+        "gasket_mm": 63.0,
+        "lid_mm": 63.0,
+        "body_port_mm": 63.0
+      },
+      "platform": [
+        "steel",
+        72,
+        188,
+        63
+      ],
+      "prompt": "Travel bottle for the car cup holder. Keep the flip lid and powder coat. Use the standard 63 mm interface.",
+      "locked": [
+        "finish",
+        "lid",
+        "accessory"
+      ],
+      "peers": [
+        {
+          "id": "A",
+          "neck_mm": 63.0,
+          "gasket_mm": 63.0,
+          "lid_mm": 63.0
+        },
+        {
+          "id": "B",
+          "neck_mm": 63.0,
+          "gasket_mm": 63.0,
+          "lid_mm": 63.0
+        }
+      ],
+      "authorized_fields": [
+        "neck",
+        "gasket"
+      ],
+      "blocked_by": []
+    }
+  },
+  "pending": []
+}
