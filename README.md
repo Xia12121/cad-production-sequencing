@@ -1,6 +1,6 @@
 # From STEP files to a production sequence
 
-Making a cup lid, then a phone stand, then another lid can mean setting up the same machine for lids twice. To avoid repeated setups, we group a CAD agent’s STEP files into product families by geometry. We then use differences in shape and size to estimate setup time between jobs and reorder each family to reduce the total. In our **80-design simulation**, grouping cut the number of switches between families from **57 to 4** and reduced estimated setup time from 122.02 to 55.02 minutes. Reordering within families brought it down to **35.56 minutes**, a **70.9% reduction** compared with producing the parts in file order.
+AI-assisted design enables teams to develop more product variants in less time. Producing that variety in small batches can be costly because each change of tools or fixtures interrupts production, and the setup cost is spread over relatively few units. Scheduling similar products back to back can reduce these interruptions by allowing consecutive jobs to share the same machine setup. We use a two-stage method that first groups products by geometric similarity and then refines the production sequence within each group. In a simulation with 80 designs, this method reduced switches between product families from 57 to 4 and cut estimated changeover time from 122.02 to 35.56 minutes, a **70.9% reduction** compared with the original sequence.
 
 https://github.com/user-attachments/assets/4a5d758d-6c5f-4c5e-a692-d0e1ad2ea88d
 
