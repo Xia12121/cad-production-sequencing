@@ -10,6 +10,8 @@ const byOrder=new Map(ids.map(id=>[id,PARTS.filter(p=>p.order===id).sort((a,b)=>
 const paths={
   prev:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',down:'M5 9l7 7 7-7',
   play:'M8 5l11 7-11 7Z',pause:'M8 6v12 M16 6v12',
+  sound:'M3 9h4l5-4v14l-5-4H3Z M16 8a6 6 0 0 1 0 8 M19 5a10 10 0 0 1 0 14',
+  muted:'M3 9h4l5-4v14l-5-4H3Z M16 9l6 6m0-6-6 6',
   film:'M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z M10 9l5 3-5 3Z',
   book:'M12 6V21 M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1Z',
   download:'M12 3v12 M7 10l5 5 5-5 M3 15v4q0 2 2 2h14q2 0 2-2v-4',
@@ -217,7 +219,11 @@ function showModal(title,html,css=''){
  if(!$('modal').open)$('modal').showModal();
  $('modal').scrollTop=0;
 }
-$('modal').addEventListener('close',()=>{$('contents').innerHTML=''});
+$('modal').addEventListener('close',()=>{
+ if($('modal').open)return;
+ $('modal').querySelector('video')?.pause();
+ $('contents').innerHTML='';
+});
 $('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').close()});
 function guide(){
  const items=[
@@ -260,7 +266,7 @@ function settings(){
  '<p>'+say('Standard setup takes 4 minutes for bodies, 3 for necks and lids, and 2 for seals and sleeves. Consecutive identical shapes reuse the setup.','标准准备工时为杯身 4 分钟，瓶颈和杯盖 3 分钟，密封圈和护套 2 分钟。相邻相同规格可沿用上次准备。')+'</p>'+
  el('bottom',btn('restore',say('Defaults','默认值'),'btn')+btn('apply',say('Apply & recalculate','应用并重新排程'),'btn primary')));
 }
-function video(){
+function video(start=false){
  const path='media/100-bottles-en.mp4',url='https://raw.githubusercontent.com/Xia12121/cad-production-sequencing/main/'+path;
  const chapters=[
    [0,'Agent-based production planning','智能体辅助生产计划'],
@@ -276,15 +282,16 @@ function video(){
    [173,'Explaining the simulated makespan','仿真总工期分析']
  ];
  const options=chapters.map(([t,en,cn],i)=>'<option value="'+i+'">'+String(i+1).padStart(2,'0')+' · '+say(en,cn)+'</option>').join('');
- const player='<div id="screen"><video autoplay muted playsinline preload="metadata" poster="media/bottles-cover.jpg" src="'+path+'"></video>'+
- '<div class="filmbar"><button id="videoToggle"></button><span id="runtime">0:00</span><input type="range" min="0" max="194" step="0.1" value="0" id="seek" aria-label="'+say('Seek','视频进度')+'"><span id="filmDuration">3:14</span>'+
+ const player='<div id="screen"><div class="filmframe"><video playsinline preload="metadata" poster="media/bottles-cover.jpg" src="'+path+'"></video><button id="startFilm"></button></div>'+
+ '<div class="filmbar"><button id="videoToggle"></button><button id="sound"></button><span id="runtime">0:00</span><input type="range" min="0" max="194" step="0.1" value="0" id="seek" aria-label="'+say('Seek','视频进度')+'"><span id="filmDuration">3:14</span>'+
  '<button id="full" aria-label="'+say('Full screen','全屏')+'"><svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="2" fill="none"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></div></div>'+
  '<select id="chapter" aria-label="'+say('Chapter','章节')+'">'+options+'</select>';
  showModal(say('Agent-Based Production Planning for Customized CAD Assemblies','基于智能体的定制 CAD 装配体生产规划'),(offline?'':player)+
- '<p>'+say('3:14 · English captions only. From component families to a simulated schedule.','3 分 14 秒 · 英文字幕，无音轨。解析零件家族识别、合批与并行排产算法。')+
+ '<p>'+say('3:14 · English narration and captions. From component families to a simulated schedule.','3 分 14 秒 · 英文旁白与字幕。解析零件家族识别、合批与并行排产算法。')+
  (offline?say(' The offline package contains the simulator. Download the film separately from GitHub.','离线包包含模拟器，视频可从 GitHub 单独下载。'):'')+'</p><a class="btn" href="'+url+'" target="_blank" rel="noopener">'+ico('download')+say('Download MP4','下载视频')+'</a>','film');
  if(offline)return;
  const v=$('screen').querySelector('video'),sw=$('videoToggle'),chap=$('chapter'),seek=$('seek'),time=$('runtime'),full=$('full'),total=$('filmDuration');
+ const sound=$('sound'),intro=$('startFilm');
  const stamp=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
  function duration(){
    if(!Number.isFinite(v.duration))return;
@@ -293,11 +300,27 @@ function video(){
  }
  v.ondurationchange=duration;duration();
  function state(){
+   if(!v.paused)intro.hidden=true;
    sw.innerHTML=ico(v.paused?'play':'pause',18);
    sw.title=v.paused?say('Play','播放'):say('Pause','暂停');
    sw.setAttribute('aria-label',sw.title);
  }
- function toggleVideo(){if(v.paused)v.play().catch(state);else v.pause()}
+ function audioState(){
+   const muted=v.muted||v.volume===0;
+   sound.title=muted?say('Unmute','取消静音'):say('Mute','静音');
+   sound.setAttribute('aria-label',sound.title);
+   sound.innerHTML=ico(muted?'muted':'sound',19)+'<span>'+sound.title+'</span>';
+   intro.innerHTML=ico('play',18)+(muted?say('Play muted','静音播放'):say('Play with sound','有声播放'));
+ }
+ function playFilm(){
+   intro.hidden=true;
+   v.play().catch(err=>{
+     if(err.name==='AbortError'||!v.isConnected)return;
+     intro.hidden=false;
+     state();
+   });
+ }
+ function toggleVideo(){if(v.paused)playFilm();else v.pause()}
  function progress(){
     const t=v.currentTime;
     seek.value=t;
@@ -305,6 +328,12 @@ function video(){
     chap.selectedIndex=chapters.filter(c=>c[0]<=t+.001).length-1;
  }
  state();v.onplay=state;v.onpause=state;v.ontimeupdate=progress;
+ audioState();v.onvolumechange=audioState;
+ sound.onclick=()=>{
+   v.muted=!(v.muted||v.volume===0);
+   if(v.volume===0)v.volume=1;
+ };
+ intro.onclick=playFilm;
  sw.onclick=toggleVideo;v.onclick=toggleVideo;
  seek.oninput=()=>{v.currentTime=Number(seek.value)};
  chap.onchange=()=>{v.currentTime=chapters[Number(chap.value)][0]};
@@ -314,6 +343,8 @@ function video(){
     else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();
     else v.controls=true;
  };
+ // A direct film link needs a gesture. Watch film already provides one.
+ if(start)playFilm();
 }
 function draw(resetTime=true){head();drawModel();drawDetail();drawStrategy();timeline(resetTime)}
 function refresh(){calc();drawDetail();drawStrategy();timeline(true)}
@@ -349,7 +380,7 @@ function dispatch(a){
  else if(a==='why')evidence();
  else if(a==='example'){choose('O001','Seal');evidence()}
  else if(a==='guide')guide();
- else if(a==='film')video();
+ else if(a==='film')video(true);
  else if(a==='close')$('modal').close();
  else if(a==='lesson'){options={...Factory.defaults};calc();drawStrategy();choose('O001','Body');trace()}
  else if(a==='restore'){

@@ -56,7 +56,7 @@ The script writes `batched.csv` and `individual.csv`. Filter by `station` to rea
 
 ## Offline simulator
 
-[Download the offline simulator](https://raw.githubusercontent.com/Xia12121/cad-production-sequencing/main/100-bottles-demo.zip), unzip it and open `index.html`. For the video, download the [captioned MP4](https://raw.githubusercontent.com/Xia12121/cad-production-sequencing/main/media/100-bottles-en.mp4) separately.
+[Download the offline simulator](https://raw.githubusercontent.com/Xia12121/cad-production-sequencing/main/100-bottles-demo.zip), unzip it and open `index.html`. For the video, download the [MP4 with English narration and captions](https://raw.githubusercontent.com/Xia12121/cad-production-sequencing/main/media/100-bottles-en.mp4) separately.
 
 The browser replays the recorded assignment of actual part IDs to orders, roles and matching geometry. For these rotationally symmetric examples, [profiles.json](../demo-data/cad100/profiles.json) records each solid’s radius and height coordinates in millimeters, measured from the STEP assembly. The viewer revolves these profiles to draw the model. Colors and exploded-view distances illustrate the parts. Other shapes would require different rendering.
 

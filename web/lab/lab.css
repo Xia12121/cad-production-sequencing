@@ -121,11 +121,16 @@ dialog.film{width:min(1020px,96vw)}
 #contents h2{font-size:21px}#contents h3{margin-top:20px}
 #contents p{margin:7px 0 15px;color:#465a73;font-size:14px;line-height:1.6}
 #screen{background:#0b1d34;overflow:hidden;border-radius:11px;margin-top:16px;color:white}
+.filmframe{position:relative}
+#startFilm{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);min-height:44px;padding:0 18px;border-radius:24px;background:#0b1d34;color:white;border:1px solid #fff9;box-shadow:0 4px 14px #0003}
+#startFilm:hover{background:var(--blue)}
 #screen video{width:100%;display:block;aspect-ratio:16/9;object-fit:contain;max-height:max(140px,calc(90dvh - 244px));cursor:pointer}
 #screen:fullscreen{display:flex;flex-direction:column;justify-content:center;align-items:stretch;border-radius:0;margin:0;background:#000}
 #screen:fullscreen video{max-height:calc(100dvh - 50px)}
 .filmbar{display:flex;align-items:center;padding:6px 12px;gap:10px;height:45px;background:#0b1d34;font-size:12px}
 .filmbar button{width:28px;height:32px;color:white}.filmbar button:hover:not(:disabled){color:#50ddc4}
+#sound{width:auto;min-width:72px;justify-content:flex-start}
+@media(max-width:660px){.filmbar{padding:2px 6px;gap:4px}.filmbar button,#sound{min-width:36px;height:40px;justify-content:center}#sound span{display:none}}
 .filmbar input{width:0;flex:1;accent-color:#38d9bc}
 #chapter{color:var(--ink);background:#f1f6fe;border:1px solid #d4dfe9;padding:7px 10px;border-radius:8px;margin-top:14px;max-width:100%;font-size:13px}
 #contents.film{display:block}dialog.film #contents p{font-size:12px;display:inline-block;margin:12px}

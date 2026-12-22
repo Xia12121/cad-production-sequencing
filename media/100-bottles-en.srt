@@ -4,29 +4,27 @@ Agent-Based Production Planning for Customized CAD Assemblies
 
 2
 00:00:06,000 --> 00:00:12,000
-A shop receives 100 custom bottle designs. Which parts
-can it make together while preserving each design?
+A shop receives 100 custom bottle designs. Which parts can it make together?
 
 3
 00:00:12,000 --> 00:00:18,000
-The agent starts with finished CAD assemblies. It extracts each solid and keeps its order ID.
+The agent starts with finished CAD assemblies. Each part keeps its order number.
 
 4
 00:00:18,000 --> 00:00:24,000
-Each solid has a shape and a location. Both provide evidence of its function.
+The software records the shape and position of each solid in the assembly.
 
 5
 00:00:24,000 --> 00:00:30,000
-The software groups 432 solids by surface type, proportions and relative position.
+It summarizes 432 solids as 15 patterns for the agent.
 
 6
 00:00:30,000 --> 00:00:36,000
-The agent infers a function for each pattern. A thin ring under a lid suggests a seal.
+The agent infers what each part does. A thin ring under a lid suggests a seal.
 
 7
 00:00:36,000 --> 00:00:42,000
-Patterns with the same function form a family.
-The agent receives no preset family names or sizes.
+It groups patterns by function and discovers five families without a preset list.
 
 8
 00:00:42,000 --> 00:00:48,000
@@ -34,96 +32,91 @@ Commonality measures the fraction of orders that use a family. Each order counts
 
 9
 00:00:48,000 --> 00:00:54,000
-Every order needs a seal. Whether those seals can share a batch depends on their geometry.
+Every bottle needs a seal. Can the same machine setup produce all those seals?
 
 10
 00:00:54,000 --> 00:01:01,000
-The software screens for differences in height, volume, surface area and principal moments.
+First, the software checks for differences in height,
+volume, surface area and principal moments.
 
 11
 00:01:01,000 --> 00:01:08,000
-For each remaining candidate, the geometry check aligns it
-with a reference by translation and rotation about the vertical axis.
+It then aligns the remaining candidates with a reference
+solid and measures their overlapping volume.
 
 12
 00:01:08,000 --> 00:01:15,000
-The test allows a relative error of one part per million. This accounts for numerical rounding.
+At most one part per million of the volume can differ. This allows for rounding errors.
 
 13
 00:01:15,000 --> 00:01:22,000
-A groove changes the volume even when both diameters
-and the thickness agree. The volume test separates these seals.
+Both seals have the same overall dimensions.
+A groove removes material, so their volumes differ.
 
 14
 00:01:22,000 --> 00:01:29,000
-The agent flags local differences. An engineer checks
-the mating surface before deciding whether to revise the seal.
+The agent flags the groove for review. An engineer
+checks whether the mating surface requires it.
 
 15
 00:01:29,000 --> 00:01:36,000
-The agent proposes a batch when function, geometry and all supplied specifications agree.
+The agent proposes shared work. The code groups
+parts by function, shape and supplied specifications.
 
 16
 00:01:36,000 --> 00:01:43,000
-Missing specifications require review. The simulation assumes
-approval of materials, tolerances, interfaces and tooling.
+The simulation assumes an engineer has verified materials, tolerances, interfaces and tooling.
 
 17
 00:01:43,000 --> 00:01:50,000
-The 409 parts with matches form 66 batches. The other 23 run individually, giving 89 jobs.
+We have 66 batches and 23 single parts. That makes 89 jobs.
 
 18
 00:01:50,000 --> 00:01:57,000
-In order sequence, the same shape can return after
-a different one. Each return requires a new setup.
+In order sequence, this body shape appears in five separate runs. Each run needs a setup.
 
 19
 00:01:57,000 --> 00:02:04,000
 Batching brings matching shapes together. The lowest
-order number in each batch sets its position in the queue.
+order number in each batch sets its place in the queue.
 
 20
 00:02:04,000 --> 00:02:11,000
-The body machine still makes 100 parts. Grouping
-them cuts the number of setups from 95 to 36.
+The machine still makes 100 bodies, but the number of setups drops from 95 to 36.
 
 21
 00:02:11,000 --> 00:02:18,000
-A separate scheduler assigns times. Each machine spends
-time on setup and then processes every piece in the batch.
+A separate scheduler adds setup time to the time needed to process every part in the batch.
 
 22
 00:02:18,000 --> 00:02:25,000
-Each station runs one job at a time. Different stations work in parallel.
+Each machine handles one job at a time. The five fabrication stations work in parallel.
 
 23
 00:02:25,000 --> 00:02:32,000
-All parts in a batch leave together. Their order IDs determine which assemblies receive them.
+All parts in a batch leave together. Each part keeps its order number for final assembly.
 
 24
 00:02:32,000 --> 00:02:39,000
-An order becomes ready when its last required part arrives.
-The scheduler sends the earliest complete set to engraving first.
+An order is ready when its last part arrives. The earliest complete set goes to engraving first.
 
 25
 00:02:39,000 --> 00:02:46,000
-Postponing engraving keeps identical parts interchangeable until all components arrive.
+The agent suggests delaying engraving so identical parts can serve different orders.
 
 26
 00:02:46,000 --> 00:02:53,000
-Assembly starts when both the engraved part and the assembly station are available.
+Assembly can begin only when the engraved part is ready and the assembly station is free.
 
 27
 00:02:53,000 --> 00:03:00,000
 In both simulations, the body station finishes last.
-Engraving and assembly add three more minutes.
+Engraving and assembly take three more minutes.
 
 28
 00:03:00,000 --> 00:03:07,000
-Each avoided body setup saves four minutes. The 59
-avoided setups account for the entire 236-minute difference.
+Each body setup takes four minutes. Avoiding 59 setups saves 236 minutes.
 
 29
 00:03:07,000 --> 00:03:14,000
-Batching reduces setup time while preserving all 100 designs.
-The savings depend on geometry and machine times.
+All 100 designs are preserved. Savings depend on part geometry and machine times.

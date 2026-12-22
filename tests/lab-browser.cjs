@@ -112,7 +112,7 @@ test('Interactive factory works offline on desktop, tablet and phone', async () 
     assert.equal(await text('#done'), '100 / 100 done');
     await click('film');
     assert.equal(await text('#modal h2'), filmTitle);
-    assert.match(await text('#modal'), /3:14 · English captions only/);
+    assert.match(await text('#modal'), /3:14 · English narration and captions/);
     assert.match(await text('#modal'), /Download the film separately/);
     await checkWidth(360);
     await click('close');
@@ -123,7 +123,7 @@ test('Interactive factory works offline on desktop, tablet and phone', async () 
     assert.match(await text('#detail'), /订单/);
     await click('film');
     assert.equal(await text('#modal h2'), '基于智能体的定制 CAD 装配体生产规划');
-    assert.match(await text('#modal'), /3 分 14 秒 · 英文字幕，无音轨/);
+    assert.match(await text('#modal'), /3 分 14 秒 · 英文旁白与字幕/);
     await checkWidth(390);
     await click('close');
     await click('guide');
@@ -140,7 +140,7 @@ test('Interactive factory works offline on desktop, tablet and phone', async () 
   }
 });
 
-test('The chapter selector and video seek bar do not change machine times', async () => {
+test('Film starts with sound, supports muting and seeking, and preserves machine times', async () => {
   const browser = await chromium.launch({
     executablePath: process.env.CHROME_PATH || undefined,
     args: ['--enable-unsafe-swiftshader']
@@ -167,8 +167,23 @@ test('The chapter selector and video seek bar do not change machine times', asyn
       }
       return route.abort();
     });
+    const video = page.locator('video');
+    const sound = page.locator('#sound');
+    const start = page.locator('#startFilm');
+    const watch = page.locator('[data-action=film]');
+    const playingWithSound = () => page.waitForFunction(() => {
+      const v = document.querySelector('video');
+      return v?.readyState >= 2 && !v.paused && !v.muted && v.volume > 0 && v.currentTime > 0;
+    });
     await page.goto('https://simulator.test/?film=1');
-    await page.waitForFunction(() => document.querySelector('video')?.readyState >= 2);
+    assert.equal(await start.innerText(), 'Play with sound');
+    assert.ok(await video.evaluate(v => v.paused && v.playsInline));
+    await start.click();
+    await playingWithSound();
+    assert.equal(await sound.getAttribute('aria-label'), 'Mute');
+    await sound.click();
+    await page.getByRole('button', {name:'Unmute', exact:true}).waitFor();
+    assert.ok(await video.evaluate(v => v.muted && !v.paused));
     assert.equal(await page.locator('#modal h2').innerText(), filmTitle);
     for (const selector of ['#modal h2', '#runtime', '#chapter']) {
       assert.match(await page.locator(selector).evaluate(el => getComputedStyle(el).fontFamily), /^Arial/);
@@ -176,7 +191,8 @@ test('The chapter selector and video seek bar do not change machine times', asyn
     const duration = await page.locator('video').evaluate(v => v.duration);
     assert.equal(Number(await page.locator('#seek').getAttribute('max')), duration);
     assert.equal(await page.locator('#chapter option').count(), 11);
-    await page.locator('video').evaluate(v => v.pause());
+    await page.locator('#videoToggle').click();
+    assert.ok(await video.evaluate(v => v.paused));
     for (const [index, seconds] of [[3, 42], [8, 131], [10, 173]]) {
       await page.selectOption('#chapter', String(index));
       await page.waitForFunction(t => Math.abs(document.querySelector('video').currentTime - t) < .01, seconds);
@@ -184,8 +200,46 @@ test('The chapter selector and video seek bar do not change machine times', asyn
     await page.locator('#seek').fill('106.3');
     await page.waitForFunction(() => document.querySelector('#chapter').value === '6');
     assert.match(await page.locator('#chapter option:checked').textContent(), /Forming production batches/);
+    assert.ok(await video.evaluate(v => v.muted));
+    await sound.click();
+    await page.locator('#videoToggle').click();
+    await playingWithSound();
+    const firstFilm = await video.elementHandle();
     await page.keyboard.press('Escape');
-    await page.waitForSelector('#modal', {state: 'hidden'});
+    await video.waitFor({state:'detached'});
+    assert.ok(await firstFilm.evaluate(v => v.paused));
+
+    // Simulate a browser that declines the first play request.
+    await page.evaluate(() => {
+      const play = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function () {
+        HTMLMediaElement.prototype.play = play;
+        return Promise.reject(new DOMException('Blocked', 'NotAllowedError'));
+      };
+    });
+    await watch.click();
+    await start.waitFor();
+    assert.ok(await video.evaluate(v => v.paused && !v.muted));
+    await start.click();
+    await playingWithSound();
+    await page.keyboard.press('Escape');
+    await video.waitFor({state:'detached'});
+
+    await page.setViewportSize({width:360,height:820});
+    await page.locator('[data-action=language]').click();
+    await watch.click();
+    await playingWithSound();
+    assert.ok(await start.isHidden());
+    assert.equal(await sound.getAttribute('aria-label'), '静音');
+    await sound.click();
+    await page.getByRole('button', {name:'取消静音', exact:true}).waitFor();
+    assert.ok(await video.evaluate(v => v.muted));
+    await sound.click();
+    await playingWithSound();
+    assert.ok(await page.locator('.filmbar').evaluate(el => el.scrollWidth <= el.clientWidth));
+    assert.ok(await page.locator('#seek').evaluate(el => el.clientWidth > 50));
+    await page.keyboard.press('Escape');
+    await video.waitFor({state:'detached'});
     assert.equal(await page.locator('.bigtime').innerText(), '13:47');
     assert.deepEqual(errors, []);
   } finally {

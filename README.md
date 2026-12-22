@@ -4,9 +4,9 @@ A language model can generate a different product for every customer. A small ma
 
 **Which operations can several orders share while preserving each customer's design?** We study this question with 100 existing water bottle assemblies, one per order. The agent identifies recurring component functions and proposes shared work. The software verifies which solids actually match. A scheduling simulation then measures how these decisions affect the time needed to complete all 100 orders.
 
-https://github.com/user-attachments/assets/9fe52d59-77d8-4c68-aaa0-e8d5cc24aa22
+https://github.com/user-attachments/assets/7821eab7-aab7-4469-9aff-8c669c77d083
 
-*Algorithm overview · 3 min 14 s · English captions* &nbsp; [Download video](https://raw.githubusercontent.com/Xia12121/cad-production-sequencing/main/media/100-bottles-en.mp4) · [Subtitles](media/100-bottles-en.srt) · [Run the demo](#run-the-demo)
+*Algorithm overview · 3 min 14 s · English narration and captions* &nbsp; [Download video](https://raw.githubusercontent.com/Xia12121/cad-production-sequencing/main/media/100-bottles-en.mp4) · [Subtitles](media/100-bottles-en.srt) · [Run the demo](#run-the-demo)
 
 ## How the method works
 
