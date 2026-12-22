@@ -4,11 +4,7 @@ A language model can generate a different product for every customer. A small ma
 
 **When can a local CAD repair turn a one-off part into a batch member?** The agent identifies functional families across 100 synthetic bottle assemblies. A local CAD tool uses matching designs and a mating neck to correct eight deliberately undersized shoulders. Regrouping the verified solids eliminates eight body setups and brings the simulated finish forward by **32 minutes** under the same batching policy.
 
-[![Linhan Xia, advised by Prof. Yifu Li. Open the 100-bottle film.](media/bottles-cover.jpg)](media/100-bottles-en.mp4?raw=true)
-
-**[Watch the film](media/100-bottles-en.mp4?raw=true)** · 4 min 10 s · English narration and captions · [Subtitles](media/100-bottles-en.srt) · [Run the demo](#run-the-demo) · [中文说明](docs/guide.zh-CN.md)
-
-Jump to **01:29** for the shoulder test, **01:57** for STEP verification and regrouping, or **03:49** for the effect of repair alone.
+https://github.com/user-attachments/assets/0332d7ef-3562-4522-ae87-a4606dcf1782
 
 ## How the method works
 
