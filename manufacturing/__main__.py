@@ -27,10 +27,23 @@ def entry():
     run.add_argument("--max-rounds", type=int, help="Request limit (directory 32, legacy 12)")
     scan = sub.add_parser("scan", help="Read-only geometry discovery from an anonymous STEP folder")
     scan.add_argument("folder", type=Path)
-    for cmd in (scan, run):
+    refine = sub.add_parser("refine100", help="Repair the controlled STEP fixture and rerun both policies")
+    refine.add_argument("--regenerate", action="store_true", help="Recreate the eight test deviations")
+    for cmd in (scan, run, refine):
         cmd.add_argument("--out", type=Path, help="Fresh output directory, default runs/<UTC timestamp>")
     args = parser.parse_args()
     out = (args.out or Path("runs") / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")).resolve()
+    if args.mode == "refine100":
+        from scripts.refine_100 import experiment
+
+        print(f"Checking all 100 STEP assemblies and rebuilding schedules in {out}", flush=True)
+        results = experiment(out, args.regenerate)
+        print("Verified body repairs:", results["verified_repairs"])
+        for state, plans in results["scenarios"].items():
+            row = plans["batched"]
+            print(f"{state} (batched): {row['body_setups']} body setups, last order {row['last_complete']}")
+        print("Simulation only. Open", out / "index.html")
+        return 0
     if args.mode == "scan":
         from .step_scan import scan as scan_folder
 

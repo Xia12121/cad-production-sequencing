@@ -108,3 +108,28 @@ test('Reject duplicate IDs, incompatible groups and invalid scheduling parameter
     assert.throws(() => plan(parts, options), RangeError);
   }
 });
+
+test('The same dispatch policy isolates the effect of changing the eight body geometries', () => {
+  const source = path.join(__dirname, '../demo-data/refinement100');
+  const results = {};
+  for (const state of ['before', 'after']) {
+    const text = fs.readFileSync(path.join(source, 'cad', state + '.csv'), 'utf8');
+    const [columns, ...records] = text.trim().split(/\r?\n/);
+    assert.equal(columns, header);
+    const members = records.map(line => {
+      const values = line.split(',');
+      return Object.fromEntries(fields.map((key, i) => [key, values[i]]));
+    });
+    for (const mode of ['individual', 'batched']) {
+      const actual = plan(members, {mode});
+      assert.equal(csv(actual), fs.readFileSync(path.join(source, state, mode + '.csv'), 'utf8'));
+    }
+    results[state] = plan(members);
+  }
+  const {before, after} = results;
+  assert.equal(before.stats.last - after.stats.last, 32);
+  assert.equal(before.orders.O026.finish - after.orders.O026.finish, 76);
+  assert.equal(before.orders.O001.finish - after.orders.O001.finish, -2);
+  assert.equal(before.orders.O026.parts.P108.task, 'P108');
+  assert.equal(after.orders.O026.parts.P108.task, 'B002');
+});

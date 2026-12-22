@@ -60,63 +60,96 @@ checks whether the mating surface requires it.
 
 15
 00:01:29,000 --> 00:01:36,000
-The agent proposes shared work. The code groups
-parts by function, shape and supplied specifications.
+To test refinement, we deliberately undersize
+the shoulder rim on eight of the 100 bottle bodies.
 
 16
 00:01:36,000 --> 00:01:43,000
-The simulation assumes an engineer has verified materials, tolerances, interfaces and tooling.
+On order 026, the shoulder measures 47.2 millimeters across. Its neck measures 48.
 
 17
 00:01:43,000 --> 00:01:50,000
-We have 66 batches and 23 single parts. That makes 89 jobs.
+Four matching bodies confirm the target. The tolerance is plus or minus 0.1 millimeters.
 
 18
 00:01:50,000 --> 00:01:57,000
-In order sequence, this body shape appears in five separate runs. Each run needs a setup.
+The repair widens only the outer rim. The bore and the other components stay unchanged.
 
 19
 00:01:57,000 --> 00:02:04,000
-Batching brings matching shapes together. The lowest
-order number in each batch sets its place in the queue.
+The software reopens each STEP file and checks the repaired body against its peers.
 
 20
 00:02:04,000 --> 00:02:11,000
-The machine still makes 100 bodies, but the number of setups drops from 95 to 36.
+Order 026 now joins four matching bodies. One setup covers all five.
 
 21
 00:02:11,000 --> 00:02:18,000
-A separate scheduler adds setup time to the time needed to process every part in the batch.
+The agent proposes shared work. The code groups
+parts by function, shape and supplied specifications.
 
 22
 00:02:18,000 --> 00:02:25,000
-Each machine handles one job at a time. The five fabrication stations work in parallel.
+The simulation assumes an engineer has verified materials, tolerances, interfaces and tooling.
 
 23
 00:02:25,000 --> 00:02:32,000
-All parts in a batch leave together. Each part keeps its order number for final assembly.
+We have 66 batches and 23 single parts. That makes 89 jobs.
 
 24
 00:02:32,000 --> 00:02:39,000
-An order is ready when its last part arrives. The earliest complete set goes to engraving first.
+In order sequence, this body shape appears in five separate runs. Each run needs a setup.
 
 25
 00:02:39,000 --> 00:02:46,000
-The agent suggests delaying engraving so identical parts can serve different orders.
+Batching brings matching shapes together. The lowest
+order number in each batch sets its place in the queue.
 
 26
 00:02:46,000 --> 00:02:53,000
-Assembly can begin only when the engraved part is ready and the assembly station is free.
+The machine still makes 100 bodies, but the number of setups drops from 95 to 36.
 
 27
 00:02:53,000 --> 00:03:00,000
-In both simulations, the body station finishes last.
-Engraving and assembly take three more minutes.
+A separate scheduler adds setup time to the time needed to process every part in the batch.
 
 28
 00:03:00,000 --> 00:03:07,000
-Each body setup takes four minutes. Avoiding 59 setups saves 236 minutes.
+Each machine handles one job at a time. The five fabrication stations work in parallel.
 
 29
 00:03:07,000 --> 00:03:14,000
-All 100 designs are preserved. Savings depend on part geometry and machine times.
+All parts in a batch leave together. Each part keeps its order number for final assembly.
+
+30
+00:03:14,000 --> 00:03:21,000
+An order is ready when its last part arrives. The earliest complete set goes to engraving first.
+
+31
+00:03:21,000 --> 00:03:28,000
+The agent suggests delaying engraving so identical parts can serve different orders.
+
+32
+00:03:28,000 --> 00:03:35,000
+Assembly can begin only when the engraved part is ready and the assembly station is free.
+
+33
+00:03:35,000 --> 00:03:42,000
+In both simulations, the body station finishes last.
+Engraving and assembly take three more minutes.
+
+34
+00:03:42,000 --> 00:03:49,000
+Each body setup takes four minutes. Avoiding 59 setups saves 236 minutes.
+
+35
+00:03:49,000 --> 00:03:56,000
+How much time does refinement alone save? We keep batching on for both simulations.
+
+36
+00:03:56,000 --> 00:04:03,000
+Correcting eight shoulders cuts body setups from 44 to 36, saving 32 minutes.
+
+37
+00:04:03,000 --> 00:04:10,000
+The last order finishes at 13:47 instead of 14:19. The uncorrected schedule is hypothetical.

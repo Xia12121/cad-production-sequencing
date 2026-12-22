@@ -218,7 +218,7 @@ globalThis.BottleStudio = (() => {
     try {scene = webgl();} catch (_) { /* use the section drawing */ }
 
     const f = {...initial, w:0,h:0,open:1,chosen:''};
-    let parts=[], drag, frame, animate, rendered, pin;
+    let parts=[], shownRows, drag, frame, animate, rendered, pin;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
     const centered = (p) => (p.low+p.high)/2 + p.openOffset*f.open;
     function draw() {
@@ -317,7 +317,9 @@ globalThis.BottleStudio = (() => {
       show(rows, selected, exploded=true) {
         f.chosen = selected;
         const target = +exploded;
-        if (parts[0]?.order!==rows[0]?.order || !parts.length) {
+        // One order can now have two measured body sections.
+        if (shownRows!==rows) {
+          shownRows=rows;
           cancelAnimationFrame(frame);
           parts=rows.map(p=>{
             const z=p.rz.map(v=>v[1]);

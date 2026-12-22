@@ -5,6 +5,7 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
+const os = require('node:os');
 const path = require('node:path');
 const {pathToFileURL} = require('node:url');
 const {chromium} = require('playwright-core');
@@ -33,18 +34,19 @@ test('Interactive factory works offline on desktop, tablet and phone', async () 
       await page.setViewportSize({width, height: 850});
       // The Gantt chart has its own scroll container. The page itself must fit.
       const overflow = await page.evaluate(() => {
-        const items = ['html', '.cad', '.detail', '#strategy', '#modal[open]'];
+        const items = ['html', '#refinement', '.cad', '.detail', '#strategy', '#modal[open]'];
         return [...document.querySelectorAll(items.join(','))]
           .filter(e => e.scrollWidth > e.clientWidth + 2)
           .map(e => [e.id || e.className || e.tagName, e.scrollWidth, e.clientWidth]);
       });
       assert.deepEqual(overflow, [], 'Horizontal overflow at ' + width + 'px: ' + JSON.stringify(overflow));
     }
-    async function checkExport(mode) {
+    async function checkExport(mode, revision='after') {
       const [download] = await Promise.all([page.waitForEvent('download'), click('csv')]);
       assert.ok(download.suggestedFilename().endsWith(mode + '.csv'));
       const actual = await fs.readFile(await download.path(), 'utf8');
-      const expected = await fs.readFile(path.join(root, 'demo-data/cad100', mode + '.csv'), 'utf8');
+      const expected = await fs.readFile(path.join(root, 'demo-data/refinement100', revision, mode + '.csv'), 'utf8');
+      if (revision === 'before') assert.ok(download.suggestedFilename().includes('hypothetical'));
       assert.equal(actual, expected);
       await download.delete();
     }
@@ -54,8 +56,45 @@ test('Interactive factory works offline on desktop, tablet and phone', async () 
     assert.equal(await page.locator('#order option').count(), 100);
     assert.equal(await page.locator('.job').count(), 289);
     assert.equal(await text('.bigtime'), '13:47');
-    assert.equal(await page.locator('#order').inputValue(), 'O001');
+    assert.equal(await page.locator('#order').inputValue(), 'O026');
     assert.match(await text('#detail'), /B002/);
+    assert.match(await text('#refinement'), /32 min earlier/);
+    assert.match(await text('.measure'), /48.00 mm/);
+    await click('inspect');
+    assert.equal(await page.locator('#compareOrder option').count(), 8);
+    assert.match(await text('.peer'), /Order 001 · P2/);
+    assert.match(await text('.ref-cuts'), /0.40 mm/);
+    assert.match(await text('.ref-table'), /11:39/);
+    assert.match(await text('.ref-table'), /10:23/);
+    assert.match(await text('.shifts'), /59 orders finish earlier, 11 at the same time and 30 later/);
+    assert.deepEqual(await page.locator('.ref-table td').allTextContents(),
+      ['P108 × 1','B002 × 5','B002 × 4','B002 × 5','11:39','10:23','14:19','13:47']);
+    for (const width of [1051, 820, 390, 360, 320]) await checkWidth(width);
+    await checkWidth(1390);
+    const report = JSON.parse(await fs.readFile(path.join(root, 'demo-data/refinement100/cad/report.json')));
+    for (const c of report.changes) {
+      await page.selectOption('#compareOrder', c.order);
+      assert.deepEqual(await page.locator('.ref-cuts b').allTextContents(),
+        [c.before_mm.toFixed(2)+' mm', c.after_mm.toFixed(2)+' mm']);
+      assert.equal(await page.locator('.ref-cuts svg').count(),2);
+      assert.equal(await page.locator('.ref-table td').first().textContent(), c.part+' × 1');
+    }
+    await page.selectOption('#compareOrder', 'O026');
+    await click('showBefore');
+    assert.equal(await text('.bigtime'), '14:19');
+    assert.equal(await page.locator('.job').count(), 297);
+    assert.equal(await page.locator('.lane').first().locator('.job').count(), 44);
+    assert.match(await text('#detail'), /P108/);
+    assert.match(await text('.measure'), /47.20 mm/);
+    await checkExport('batched','before');
+    await click('individual');
+    assert.equal(await text('.bigtime'), '17:51');
+    assert.match(await text('#refinement'), /8 min later/);
+    await checkExport('individual','before');
+    await click('batched');
+    await click('refined');
+    assert.equal(await page.locator('.lane').first().locator('.job').count(), 36);
+    await page.selectOption('#order','O001');
     await click('whole');
     assert.equal(await action('whole').getAttribute('aria-pressed'), 'true');
     await click('exploded');
@@ -86,6 +125,10 @@ test('Interactive factory works offline on desktop, tablet and phone', async () 
     await slide('setupScale', 0.5);
     await click('apply');
     assert.equal(await text('.bigtime'), '12:35');
+    assert.match(await text('#refinement'), /16 min earlier/);
+    await click('before');
+    assert.equal(await text('.bigtime'), '12:51');
+    await click('refined');
     await click('individual');
     assert.equal(await text('.bigtime'), '14:33');
     await click('reset');
@@ -112,8 +155,9 @@ test('Interactive factory works offline on desktop, tablet and phone', async () 
     assert.equal(await text('#done'), '100 / 100 done');
     await click('film');
     assert.equal(await text('#modal h2'), filmTitle);
-    assert.match(await text('#modal'), /3:14 · English narration and captions/);
-    assert.match(await text('#modal'), /Download the film separately/);
+    assert.match(await text('#modal'), /4:10 · English narration and captions/);
+    assert.equal(await page.locator('#saveFilm').getAttribute('href'),'media/100-bottles-en.mp4');
+    await page.waitForFunction(()=>document.querySelector('video')?.readyState>=2);
     await checkWidth(360);
     await click('close');
 
@@ -123,9 +167,14 @@ test('Interactive factory works offline on desktop, tablet and phone', async () 
     assert.match(await text('#detail'), /订单/);
     await click('film');
     assert.equal(await text('#modal h2'), '基于智能体的定制 CAD 装配体生产规划');
-    assert.match(await text('#modal'), /3 分 14 秒 · 英文旁白与字幕/);
+    assert.match(await text('#modal'), /4 分 10 秒 · 英文旁白与字幕/);
     await checkWidth(390);
     await click('close');
+    await click('inspect');
+    assert.match(await text('#modal'), /杯身局部修正/);
+    assert.match(await text('#modal'), /59 单提前/);
+    await checkWidth(360);
+    await click('showRefined');
     await click('guide');
     await checkWidth(390);
     await click('lesson');
@@ -137,6 +186,35 @@ test('Interactive factory works offline on desktop, tablet and phone', async () 
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();
+  }
+});
+
+test('Compact package missing the optional movie still compares parts and explains how to play the film', async () => {
+  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'bottles-offline-'));
+  const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,
+    args:['--enable-unsafe-swiftshader']});
+  try {
+    const page=await browser.newPage({offline:true});
+    page.setDefaultTimeout(5000);
+    const errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    const file=path.join(dir,'index.html');
+    await fs.copyFile(path.join(root,'index.html'),file);
+    await page.goto(pathToFileURL(file).href+'?order=009&cad=before&compare=1');
+    assert.equal(await page.locator('#compareOrder').inputValue(),'O009');
+    await page.locator('[data-action=showBefore]').click();
+    assert.equal(await page.locator('#order').inputValue(),'O009');
+    assert.equal(await page.locator('.bigtime').innerText(),'14:19');
+    await page.locator('[data-action=film]').click();
+    assert.match(await page.locator('#filmUnavailable').innerText(), /Open index.html in the full offline package/);
+    assert.equal(await page.locator('#modal a').count(),0);
+    await page.keyboard.press('Escape');
+    await page.locator('[data-action=refined]').click();
+    assert.equal(await page.locator('.bigtime').innerText(),'13:47');
+    assert.deepEqual(errors,[]);
+  } finally {
+    await browser.close();
+    await fs.rm(dir,{recursive:true,force:true});
   }
 });
 
@@ -190,16 +268,17 @@ test('Film starts with sound, supports muting and seeking, and preserves machine
     }
     const duration = await page.locator('video').evaluate(v => v.duration);
     assert.equal(Number(await page.locator('#seek').getAttribute('max')), duration);
-    assert.equal(await page.locator('#chapter option').count(), 11);
+    assert.ok(Math.abs(duration-250)<0.2);
+    assert.equal(await page.locator('#chapter option').count(), 14);
     await page.locator('#videoToggle').click();
     assert.ok(await video.evaluate(v => v.paused));
-    for (const [index, seconds] of [[3, 42], [8, 131], [10, 173]]) {
+    for (const [index, seconds] of [[3, 42], [6, 89], [7,117], [8, 131], [10, 173], [13,229]]) {
       await page.selectOption('#chapter', String(index));
       await page.waitForFunction(t => Math.abs(document.querySelector('video').currentTime - t) < .01, seconds);
     }
     await page.locator('#seek').fill('106.3');
     await page.waitForFunction(() => document.querySelector('#chapter').value === '6');
-    assert.match(await page.locator('#chapter option:checked').textContent(), /Forming production batches/);
+    assert.match(await page.locator('#chapter option:checked').textContent(), /Refining a body interface/);
     assert.ok(await video.evaluate(v => v.muted));
     await sound.click();
     await page.locator('#videoToggle').click();

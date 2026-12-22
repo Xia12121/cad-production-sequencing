@@ -26,7 +26,7 @@
     for (const p of [...parts].sort((a, b) => compare(a.order, b.order))) {
       const {order, part, role, shape, batch} = p;
       if (!times.has(role) || !/^O\d+$/.test(order) || !/^P\d+$/.test(part) || seen.has(part) ||
-          !/^G\d+$/.test(shape) || (batch && !/^B\d+$/.test(batch))) {
+          !/^[GU]\d+$/.test(shape) || (batch && !/^B\d+$/.test(batch))) {
         throw new Error('Invalid or duplicate part ' + part);
       }
       seen.add(part);

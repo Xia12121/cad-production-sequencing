@@ -1,0 +1,60 @@
+{
+  "simulation_only": true,
+  "before_is_hypothetical": true,
+  "verified_repairs": 8,
+  "scenarios": {
+    "before": {
+      "individual": {
+        "fabrication_jobs": 432,
+        "setups": 404,
+        "body_setups": 97,
+        "body_setup_min": 388,
+        "body_run_min": 200,
+        "first_complete": "08:09",
+        "last_complete": "17:51",
+        "elapsed_min": 591
+      },
+      "batched": {
+        "fabrication_jobs": 97,
+        "setups": 97,
+        "body_setups": 44,
+        "body_setup_min": 176,
+        "body_run_min": 200,
+        "first_complete": "08:15",
+        "last_complete": "14:19",
+        "elapsed_min": 379
+      }
+    },
+    "after": {
+      "individual": {
+        "fabrication_jobs": 432,
+        "setups": 402,
+        "body_setups": 95,
+        "body_setup_min": 380,
+        "body_run_min": 200,
+        "first_complete": "08:09",
+        "last_complete": "17:43",
+        "elapsed_min": 583
+      },
+      "batched": {
+        "fabrication_jobs": 89,
+        "setups": 89,
+        "body_setups": 36,
+        "body_setup_min": 144,
+        "body_run_min": 200,
+        "first_complete": "08:17",
+        "last_complete": "13:47",
+        "elapsed_min": 347
+      }
+    }
+  },
+  "minutes_saved_by_refinement": {
+    "individual": 8,
+    "batched": 32
+  },
+  "batched_order_completions": {
+    "earlier": 59,
+    "unchanged": 11,
+    "later": 30
+  }
+}
