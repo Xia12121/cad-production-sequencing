@@ -2,9 +2,30 @@
 
 Start with [100 synthetic water bottle designs](../examples/synthetic100). Each file represents one order for one bottle. The [fixture generator](../scripts/build_discovery_fixture.py) shuffles the filenames, solid order and placement. It runs separately from discovery. All designs come from the same generator, so this experiment cannot establish accuracy on independent customer designs.
 
-## Inspect the files locally
+The five steps below follow the video. For the offline scheduling comparison alone, clone the repository and [go to Step 5](#5-reproduce-the-schedules). That comparison needs only Python 3.9 or later.
 
-From the repository root, run `./scripts/setup.sh` once. Then run the following command without an API key.
+## 1. Set up the project
+
+*03:47 in the video*
+
+Use Git and a Bash terminal. Clone the project and enter the directory that contains the `agent` launcher.
+
+```bash
+git clone https://github.com/Xia12121/cad-production-sequencing.git
+cd cad-production-sequencing
+```
+
+For CAD inspection, install uv or Python 3.12 with venv support. Run this command once to create the project environment and install the pinned dependencies.
+
+```bash
+./scripts/setup.sh
+```
+
+## 2. Inspect the CAD files
+
+*04:01 in the video*
+
+Start with the sample directory. For your own designs, substitute the folder containing your [CAD exports](#use-your-own-designs). This command runs locally and requires no API key.
 
 ```bash
 ./agent run examples/synthetic100 --inspect-only --out runs/inspection
@@ -16,22 +37,32 @@ Look for `inspected` in `runs/inspection/status.json`. The supplied files yield 
 * `observations.json` links structural patterns to part IDs. The program compares face types, relative proportions, circular edges and placement. Each group has an example and measurement ranges. Parts in one group will share a model decision, so review ambiguous groups.
 * Geometry IDs track which STEP solids matched a representative after alignment and a solid intersection test. The algorithm allows translations and rotations about the vertical axis. Use upright assemblies with a common +Z direction. One fused solid remains one observation.
 
-## Ask DeepSeek to infer functions
+## 3. Run the agent
 
-Live requests incur API charges. Configure `DEEPSEEK_API_KEY` in your shell before running. The default model is `deepseek-v4-pro`. The prompt asks for concise Chinese labels and recommendations. The local HTML report is also in Chinese.
+*04:22 in the video*
+
+Review [what leaves your machine](#use-your-own-designs) before running live analysis. If you have verified specifications, append `--facts facts.json` to the inspection and analysis commands.
+
+Live requests incur API charges. Configure `DEEPSEEK_API_KEY` in your shell before running. The agent writes its labels, recommendations and HTML report in Chinese. The video translates selected fields into English. The second command checks the saved results locally.
 
 ```bash
 ./agent run examples/synthetic100 --out runs/discovery
 .venv/bin/python scripts/check_discovery.py runs/discovery --source examples/synthetic100
 ```
 
-DeepSeek names functional families using the observations. It can mark uncertain cases for review. The code checks that each observation appears exactly once, rejects unknown IDs and maps the decisions back to individual parts. DeepSeek then compares members across orders and proposes local checks, shared operations and a high-level sequence. The software checks references and computes counts. Directory mode has no fallback to the five-bottle rules.
+The agent infers functional families from the observations. It can mark uncertain cases for review. The code checks that each observation appears exactly once, rejects unknown IDs and maps the decisions back to individual parts. The agent then compares members across orders and proposes local checks, shared operations and a high-level sequence. The software checks references and computes counts. Directory mode has no fallback to the five-bottle rules.
+
+## 4. Review the recommendations
+
+*04:43 in the video*
 
 Open `runs/discovery/report.html` and filter by order. Follow the part IDs through `bom.csv`, `batches.csv` and `reviews.json`. See `sequence.json` for suggested stages and `plan.json` for the full record. The checker verifies source digests, group membership, cross-order links and quantities. Engineering approval is a separate step.
 
-## Read the recorded example
+In the recorded analysis, part `P3` belongs to both `B003` and `B067`. Filter `batches.csv` by the `kind` column. The `geometry` proposal B003 groups 18 matching seals. The `process` proposal B067 suggests checking whether 100 seals can share a cutting operation. Adding the two quantities would double count those 18 seals.
 
-In the run shown in the film, DeepSeek found five functions. Bodies, necks, seals and lids appear in every order. Sleeves appear in 32 of 100 orders, giving the sleeve family 32% order coverage. Rerunning the model can change its labels and recommendations.
+### Interpreting the recorded analysis
+
+In the recorded run, the agent identified five functions. Bodies, necks, seals and lids appear in every order. Sleeves appear in 32 of 100 orders, giving the sleeve family 32% order coverage. Rerunning the agent can change its labels and recommendations.
 
 Two seals in orders 001 and 002 (`P3` and `P8`) matched the same flat profile. The seal in order 015 (`P65`) had the same outside diameter, bore and height, but a groove 0.5 mm deep. The program kept the 18 flat and seven grooved seals in separate geometry groups. A designer must check whether the groove was intentional before changing anything.
 
@@ -44,7 +75,25 @@ Two seals in orders 001 and 002 (`P3` and `P8`) matched the same flat profile. T
 
 **The directory agent stops at recommendations.** The film adds hypothetical machine availability, setup and cycle times, full-batch transfer and assembly rules to illustrate a schedule. A real release requires verified material, interface, tolerance, tooling and capacity data.
 
-To reproduce the two timelines without model credentials, run `python3.12 scripts/simulate_schedule.py --out runs/timelines`. The [simulation](../scripts/simulate_schedule.py) reads the [recorded part assignments](../demo-data/cad100/parts.csv) and writes `individual.csv` and `batched.csv`. It uses the recorded assignments even if you have run the live model again.
+## 5. Reproduce the schedules
+
+*05:04 in the video*
+
+Run the [simulation](../scripts/simulate_schedule.py) from the repository root. It reads the [recorded part assignments](../demo-data/cad100/parts.csv) independently of any live run. A new CAD analysis produces an advisory report and does not change the replay input.
+
+```bash
+python3 scripts/simulate_schedule.py --out runs/cad100
+```
+
+In `runs/cad100`, open `individual.csv` and `batched.csv`. Filter `station` to `Body` and sum `setup_min`. Then select `Assembly and inspection` and find the latest `finish` in each file.
+
+| Check | individual.csv | batched.csv |
+| --- | ---: | ---: |
+| Body setup time | 380 min | 144 min |
+| Last body complete | 17:40 | 13:44 |
+| Last assembly complete | 17:43 | 13:47 |
+
+The [shop assumptions and scheduling rules](scheduling-100.md) explain how the two queues differ.
 
 ## Use your own designs
 

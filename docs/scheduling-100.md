@@ -9,7 +9,7 @@ At 08:00, all 100 orders are ready to start. Each customer wants one bottle. In 
 
 ## What the CAD analysis found
 
-A recorded DeepSeek V4 Pro run on 100 synthetic STEP assemblies identified five component families from 15 groups of geometric observations. Across the 432 solids, the software found 66 groups of repeated geometry within families, covering 409 parts. The remaining 23 parts each require their own task in this example. Two additional proposals for shared processes cover parts already counted above.
+In a recorded run on 100 synthetic STEP assemblies, the agent identified five component families from 15 groups of geometric observations. Across the 432 solids, the software found 66 groups of repeated geometry within families, covering 409 parts. The remaining 23 parts each require their own task in this example. Two additional proposals for shared processes cover parts already counted above.
 
 Consider seals P3, P8 and P65. All three have the same outside diameter, inside diameter and thickness. P65 has a 0.5 mm groove. P3 and P8 belong to batch B003 with 18 flat seals. P65 belongs to B042 with seven grooved seals. Both batches belong to the seal family.
 

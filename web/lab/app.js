@@ -57,7 +57,7 @@ function head(){
  $('title').innerHTML='<h1>'+say('Production simulator','生产排程模拟')+'</h1><p>'+say('100 custom orders · 432 parts · 7 stations','100 份定制订单 · 432 个零件 · 7 个工位')+'</p>';
  $('actions').innerHTML=btn('settings',ico('settings',18)+'<span class="txt">'+say('Machine times','工时设置')+'</span>','btn',say('Machine times','工时设置'))+
  btn('csv',ico('download',18)+'<span class="txt">'+say('Export CSV','导出 CSV')+'</span>','btn primary',say('Export schedule as CSV','导出排产表'));
- $('foot').innerHTML='<div class="source">'+ico('info',16)+'<span>'+say('Recorded DeepSeek analysis of synthetic STEP files. The schedule assumes engineering approval and simulated machine times.','基于合成 STEP 的 DeepSeek 分析记录。模拟排产假设候选件已通过工程复核，工时可调。')+'</span></div><a href="'+repo+'/blob/main/docs/scheduling-100.md" target="_blank" rel="noopener">'+say('Assumptions','查看假设')+ico('go',13)+'</a>';
+ $('foot').innerHTML='<div class="source">'+ico('info',16)+'<span>'+say('The agent analyzed 100 synthetic STEP files. The simulator uses the recorded results, assumes engineering approval and applies hypothetical machine times.','智能体分析了 100 份合成 STEP 文件。模拟器使用这次分析结果，假设候选件已通过工程复核，工时可调。')+'</span></div><a href="'+repo+'/blob/main/docs/scheduling-100.md" target="_blank" rel="noopener">'+say('Assumptions','查看假设')+ico('go',13)+'</a>';
  document.documentElement.lang=zh?'zh-CN':'en';
  document.title=say('100 Bottles · Production simulator','100 款水杯 · 生产排程模拟');
 }
@@ -212,6 +212,7 @@ $('plot').addEventListener('keydown',e=>{
 function showModal(title,html,css=''){
  stop();
  $('modal').className=css;
+ $('modal').style.fontFamily=css==='film'?'Arial, sans-serif':'';
  $('contents').innerHTML=pair('<h2>'+title+'</h2>',square('close','close',say('Close','关闭')))+html;
  if(!$('modal').open)$('modal').showModal();
  $('modal').scrollTop=0;
@@ -221,9 +222,9 @@ $('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').clos
 function guide(){
  const items=[
  [say('Measure the CAD files','测量已有 CAD'),say('Each of the 100 STEP files represents one order. The software measures 432 solids and groups similar observations by shape, proportions and position.','每份 STEP 对应一张订单。程序测量 432 个实体，根据形状、比例和相对位置整理成 15 组观察。')],
- [say('Infer each part’s function','推断零件用途'),say('In the recorded run, DeepSeek used 15 groups of observations to infer five families. A ring near the lid is a seal. A wide ring around the body is a sleeve.','在这次实验里，DeepSeek 根据 15 组观察识别了 5 个家族。例如，杯盖下的薄环是密封圈，杯身外的宽环是护套。')],
- [say('Check which parts can share a run','检查能否合批'),say('66 repeated shapes cover 409 parts. Another 23 run alone. Nine reviews remain open. For this simulation we assume an engineer cleared the materials, fit, tolerances and tooling.','66 组重复几何覆盖 409 个零件，另有 23 件单做。实际分析仍有 9 项待复核，模拟假设材料、配合、公差和工装均已核实。')],
- [say('Assign machines and finish orders','按机器排队，再按订单装配'),say('Seven stations start at 08:00. Batches with lower order IDs go first. Parts leave together when the whole batch is done. Complete kits queue for engraving, then assembly and inspection. Each operation waits for both the parts and the machine.','7 个工位从 08:00 起可用。按批内最小订单号排序，整批完工后取件。齐套的订单依次刻字、装配和检查。零件和设备都就绪才能开工。')]
+ [say('Infer each part’s function','推断零件用途'),say('The agent inferred five component families from 15 groups of observations. A ring near the lid is a seal. A wide ring around the body is a sleeve.','智能体根据 15 组观察识别了 5 个零件家族。例如，杯盖下的薄环是密封圈，杯身外的宽环是护套。')],
+ [say('Check which parts can share a run','检查能否合批'),say('The agent grouped 409 matching parts into 66 batches for review. Another 23 run alone. Nine items await review. For this simulation we assume an engineer cleared the materials, fit, tolerances and tooling.','智能体找出 66 组重复几何，覆盖 409 个零件，另有 23 件单做。实际分析仍有 9 项待复核，模拟假设材料、配合、公差和工装均已核实。')],
+ [say('Assign machines and finish orders','按机器排队，再按订单装配'),say('The simulator schedules seven stations from 08:00. Batches with lower order IDs go first. Parts leave together when the whole batch is done. Complete kits queue for engraving, then assembly and inspection. Each operation waits for both the parts and the machine.','模拟器从 08:00 开始安排 7 个工位。按批内最小订单号排序，整批完工后取件。齐套的订单依次刻字、装配和检查。零件和设备都就绪才能开工。')]
  ];
  showModal(say('How it works','计算原理'),items.map(([h,t],i)=>el('guideStep','<i>'+(i+1)+'</i><div><h3>'+h+'</h3><p>'+t+'</p></div>')).join('')+
  el('bottom',btn('example',say('Compare two seals','对比两种密封圈'),'btn')+btn('lesson',say('Trace order 001','追踪 001 号'),'btn primary')));
@@ -262,18 +263,40 @@ function settings(){
 function video(){
  const path='media/100-bottles-en.mp4',url='https://raw.githubusercontent.com/Xia12121/cad-production-sequencing/main/'+path;
  const chapters=[
- [0,'One factory','一家工厂'],[18.033,'Reading the CAD','读取 CAD'],[54.133,'Finding families','识别家族'],[82.267,'Checking geometry','几何对比'],
- [127.867,'Batch candidates','合批候选'],[149.233,'Factory assumptions','车间假设'],[172.933,'Tracking an order','追踪订单'],[190.9,'Machine queues','设备队列'],[225.133,'The first bottle','第一只水杯'],
- [269.433,'Waiting for assembly','等待装配'],[280.867,'The full schedule','全厂排程'],[303.033,'The trade-off','比较策略'],[331.6,'From parts to orders','按订单装配']];
+   [0,'Introduction','研究问题'],
+   [7,'Production planning for customized products','定制产品的生产计划'],
+   [28,'CAD decomposition','CAD 分解'],
+   [49,'Functional family identification','功能家族识别'],
+   [70,'Family commonality','家族共性度'],
+   [84,'Geometric equivalence','几何等价性'],
+   [108,'Component refinement','零件改进'],
+   [129,'Batch eligibility','合批判据'],
+   [150,'Fabrication jobs','生产任务'],
+   [164,'Machine sequencing','工位排序'],
+   [185,'Order release and assembly','订单放行与装配'],
+   [206,'Simulation results','模拟结果'],
+   [227,'Step 1. Set up the project','第 1 步　准备项目'],
+   [241,'Step 2. Inspect the CAD files','第 2 步　检查 CAD'],
+   [262,'Step 3. Run the agent','第 3 步　运行 Agent'],
+   [283,'Step 4. Review the recommendations','第 4 步　核查建议'],
+   [304,'Step 5. Reproduce the schedules','第 5 步　复现排产']
+ ];
  const options=chapters.map(([t,en,cn],i)=>'<option value="'+i+'">'+String(i+1).padStart(2,'0')+' · '+say(en,cn)+'</option>').join('');
  const player='<div id="screen"><video autoplay muted playsinline preload="metadata" poster="media/bottles-cover.jpg" src="'+path+'"></video>'+
- '<div class="filmbar"><button id="videoToggle"></button><span id="runtime">0:00</span><input type="range" min="0" max="341" step="0.1" value="0" id="seek" aria-label="'+say('Seek','视频进度')+'"><span>5:41</span>'+
+ '<div class="filmbar"><button id="videoToggle"></button><span id="runtime">0:00</span><input type="range" min="0" max="325" step="0.1" value="0" id="seek" aria-label="'+say('Seek','视频进度')+'"><span id="filmDuration">5:25</span>'+
  '<button id="full" aria-label="'+say('Full screen','全屏')+'"><svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="2" fill="none"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></div></div>'+
  '<select id="chapter" aria-label="'+say('Chapter','章节')+'">'+options+'</select>';
- showModal('100 Bottles. One Factory.',(offline?'':player)+
- '<p>'+say('5:41 · English captions only.','5 分 41 秒 · 英文字幕，无音轨。')+(offline?say(' The standalone simulator works offline. Download the film separately from GitHub.','模拟器可以离线使用，视频可从 GitHub 单独下载。'):'')+'</p><a class="btn" href="'+url+'" target="_blank" rel="noopener">'+ico('download')+say('Download MP4','下载视频')+'</a>','film');
+ showModal('An Agent for Component Family Identification and Production Planning',(offline?'':player)+
+ '<p>'+say('5:25 · English captions only.','5 分 25 秒 · 英文字幕，无音轨。')+(offline?say(' The standalone simulator works offline. Download the film separately from GitHub.','模拟器可以离线使用，视频可从 GitHub 单独下载。'):'')+'</p><a class="btn" href="'+url+'" target="_blank" rel="noopener">'+ico('download')+say('Download MP4','下载视频')+'</a>','film');
  if(offline)return;
- const v=$('screen').querySelector('video'),sw=$('videoToggle'),chap=$('chapter'),seek=$('seek'),time=$('runtime'),full=$('full');
+ const v=$('screen').querySelector('video'),sw=$('videoToggle'),chap=$('chapter'),seek=$('seek'),time=$('runtime'),full=$('full'),total=$('filmDuration');
+ const stamp=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+ function duration(){
+   if(!Number.isFinite(v.duration))return;
+   seek.max=v.duration;
+   total.textContent=stamp(v.duration);
+ }
+ v.ondurationchange=duration;duration();
  function state(){
    sw.innerHTML=ico(v.paused?'play':'pause',18);
    sw.title=v.paused?say('Play','播放'):say('Pause','暂停');
@@ -283,13 +306,13 @@ function video(){
  function progress(){
     const t=v.currentTime;
     seek.value=t;
-    time.textContent=Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+    time.textContent=stamp(t);
     chap.selectedIndex=chapters.filter(c=>c[0]<=t+.001).length-1;
  }
  state();v.onplay=state;v.onpause=state;v.ontimeupdate=progress;
  sw.onclick=toggleVideo;v.onclick=toggleVideo;
  seek.oninput=()=>{v.currentTime=Number(seek.value)};
- chap.onchange=()=>{v.currentTime=chapters[Number(chap.value)][0]+.1};
+ chap.onchange=()=>{v.currentTime=chapters[Number(chap.value)][0]};
  full.onclick=()=>{
     if(document.fullscreenElement){document.exitFullscreen();return}
     if($('screen').requestFullscreen)$('screen').requestFullscreen().catch(()=>v.webkitEnterFullscreen?.());

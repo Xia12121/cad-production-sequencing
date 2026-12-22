@@ -1,403 +1,208 @@
 1
-00:00:00,455 --> 00:00:04,120
-Imagine a hundred customers, each ordering one bottle.
+00:00:00,000 --> 00:00:07,000
+An Agent for Component Family Identification and Production Planning
 
 2
-00:00:04,120 --> 00:00:06,165
-Every design is different.
+00:00:07,000 --> 00:00:14,000
+A language model can design each product independently.
+The factory must plan all orders together.
 
 3
-00:00:06,325 --> 00:00:09,440
-The designs are ready. At eight tomorrow morning,
+00:00:14,000 --> 00:00:21,000
+Changing the machine setup takes time. Repeating the same setup wastes capacity.
 
 4
-00:00:09,440 --> 00:00:11,398
-what should the factory make first?
+00:00:21,000 --> 00:00:28,000
+Which parts can the agent group without changing the designs?
 
 5
-00:00:11,558 --> 00:00:13,813
-Follow order 001.
+00:00:28,000 --> 00:00:35,000
+The agent starts with one finished CAD assembly per order.
 
 6
-00:00:13,813 --> 00:00:17,998
-We'll see when the first bottle is ready, and what holds up the last.
+00:00:35,000 --> 00:00:42,000
+It separates each assembly into solids and records
+where each solid sits relative to its neighbors.
 
 7
-00:00:18,318 --> 00:00:21,593
-We start with 100 simulated bottle designs.
+00:00:42,000 --> 00:00:49,000
+The agent links every solid to its order so the shop can reassemble each product correctly.
 
 8
-00:00:21,593 --> 00:00:24,232
-Each order comes with its own STEP file.
+00:00:49,000 --> 00:00:56,000
+The agent groups similar solids by their surface
+types, proportions and position in the assembly.
 
 9
-00:00:24,392 --> 00:00:26,147
-Take the first bottle apart.
+00:00:56,000 --> 00:01:03,000
+The agent infers each pattern’s function. Patterns that serve the same function form a family.
 
 10
-00:00:26,147 --> 00:00:29,998
-From the bottom up, there's a body, a neck, a seal and a lid.
+00:01:03,000 --> 00:01:10,000
+The agent discovers the families without preset names
+or sizes. It flags uncertain assignments for review.
 
 11
-00:00:30,158 --> 00:00:32,623
-The software gives each solid an ID
+00:01:10,000 --> 00:01:17,000
+Commonality measures the fraction of orders that use a component family.
 
 12
-00:00:32,623 --> 00:00:35,965
-and records its dimensions, shape and position.
+00:01:17,000 --> 00:01:24,000
+Every order needs a seal. Which of those seals have the same geometry?
 
 13
-00:00:36,125 --> 00:00:38,450
-This blue ring is part P3.
+00:01:24,000 --> 00:01:32,000
+The agent first compares measurements that stay
+the same when a part moves or turns about its vertical axis.
 
 14
-00:00:38,450 --> 00:00:43,265
-Whichever batch it joins, we can trace it back to order 001.
+00:01:32,000 --> 00:01:40,000
+For each candidate that passes, the agent aligns it
+with a reference and measures the volume they share.
 
 15
-00:00:43,425 --> 00:00:47,615
-How do 100 bottles turn into 432 parts?
+00:01:40,000 --> 00:01:48,000
+The agent accepts a geometric match when the relative error is at most one part per million.
 
 16
-00:00:47,825 --> 00:00:50,530
-Each bottle has those four basic parts.
+00:01:48,000 --> 00:01:55,000
+Within a family, the agent flags parts with similar dimensions but different internal features.
 
 17
-00:00:50,530 --> 00:00:54,098
-Of those bottles, 32 have a sleeve as well.
+00:01:55,000 --> 00:02:02,000
+The groove removes material from the sealing surface.
+The two profiles need separate geometry groups.
 
 18
-00:00:54,418 --> 00:00:57,868
-At first, the software can't tell a sleeve from a seal.
+00:02:02,000 --> 00:02:09,000
+An engineer checks the mating surface. If the groove
+is an error, only the affected seal needs revision.
 
 19
-00:00:58,658 --> 00:01:02,343
-It compares surface features, proportions and positions.
+00:02:09,000 --> 00:02:16,000
+The agent proposes a batch when function, shape and all supplied specifications match.
 
 20
-00:01:02,343 --> 00:01:05,132
-Similar parts fall into 15 groups.
+00:02:16,000 --> 00:02:23,000
+Conflicting attributes split a group. Missing specifications still require engineering review.
 
 21
-00:01:05,292 --> 00:01:08,117
-DeepSeek then infers what each part does.
+00:02:23,000 --> 00:02:30,000
+An engineer must verify materials, tolerances and tooling before releasing a batch.
 
 22
-00:01:08,117 --> 00:01:11,265
-For these two rings, the clue is where they sit.
+00:02:30,000 --> 00:02:37,000
+Each approved group needs one fabrication job. A part with no match needs its own job.
 
 23
-00:01:11,425 --> 00:01:14,070
-The thin ring fits between the neck and lid.
+00:02:37,000 --> 00:02:44,000
+The simulation assumes approval for all 66 repeated
+groups. The 23 unique parts bring the total to 89 jobs.
 
 24
-00:01:14,070 --> 00:01:16,398
-The wide one wraps around the body.
+00:02:44,000 --> 00:02:51,000
+The agent recommends shared operations.
+A separate scheduler calculates when each machine runs.
 
 25
-00:01:16,558 --> 00:01:19,433
-DeepSeek identifies a seal and a sleeve.
+00:02:51,000 --> 00:02:58,000
+Each station runs one job at a time. Batches with lower order numbers go first.
 
 26
-00:01:19,433 --> 00:01:22,223
-It finds five part families in all.
+00:02:58,000 --> 00:03:05,000
+Each batch takes its setup time plus the time to process
+all its parts. The whole batch leaves together.
 
 27
-00:01:22,552 --> 00:01:24,427
-Every bottle needs a seal.
+00:03:05,000 --> 00:03:12,000
+An order can move to finishing only when all its parts are ready.
 
 28
-00:01:24,427 --> 00:01:27,865
-Could we buy just one kind for all 100 orders?
+00:03:12,000 --> 00:03:19,000
+The shop delays engraving so that identical parts can share earlier operations.
 
 29
-00:01:28,025 --> 00:01:31,050
-These three measure 48 millimeters across,
+00:03:19,000 --> 00:03:26,000
+Assembly starts at the later of two times, when engraving
+ends and when the assembly station becomes free.
 
 30
-00:01:31,050 --> 00:01:35,532
-with a 44-millimeter opening. Each is 2 millimeters thick.
+00:03:26,000 --> 00:03:33,000
+We compare two schedules with identical machines
+and processing times. Only the grouping policy changes.
 
 31
-00:01:35,692 --> 00:01:39,947
-The software aligns the first two seals and measures the overlap.
+00:03:33,000 --> 00:03:40,000
+The body machine sets the pace in both schedules.
+It needs a new setup each time the shape changes.
 
 32
-00:01:39,947 --> 00:01:42,798
-The two shapes overlap almost perfectly.
+00:03:40,000 --> 00:03:47,000
+At four minutes per setup, 59 fewer setups reduce
+total production time by 236 minutes in this simulation.
 
 33
-00:01:42,958 --> 00:01:44,913
-Now slice through the third seal.
+00:03:47,000 --> 00:03:54,000
+In a terminal, clone the repository and enter its folder. Use Python 3.12 with venv or uv.
 
 34
-00:01:44,913 --> 00:01:48,365
-See that groove on top? It's half a millimeter deep.
+00:03:54,000 --> 00:04:01,000
+Run the setup script once to install the CAD tools. Use the sample folder for your first run.
 
 35
-00:01:48,685 --> 00:01:50,690
-An engineer checks the drawing.
+00:04:01,000 --> 00:04:08,000
+For your own designs, export one upright STEP
+assembly per order. Keep each component separate.
 
 36
-00:01:50,690 --> 00:01:53,665
-If the customer asked for that groove, it stays.
+00:04:08,000 --> 00:04:15,000
+Use --inspect-only to measure parts locally. You can
+replace the sample path with your own CAD folder.
 
 37
-00:01:53,825 --> 00:01:56,970
-If it's a mistake, use an approved seal as a guide.
+00:04:15,000 --> 00:04:22,000
+Check the counts in status.json. If parts are missing,
+check the STEP export before you continue.
 
 38
-00:01:56,970 --> 00:02:00,098
-Propose a local fix, then check the fit again.
+00:04:22,000 --> 00:04:29,000
+Check what the agent will send and set the API key
+as the guide explains. Live analysis incurs charges.
 
 39
-00:02:00,258 --> 00:02:02,143
-We kept the original designs.
+00:04:29,000 --> 00:04:36,000
+Run the agent without the inspection flag. Choose a new output folder for every run.
 
 40
-00:02:02,143 --> 00:02:07,832
-At this size, 18 flat seals and 7 grooved seals form separate groups.
+00:04:36,000 --> 00:04:43,000
+Open report.html and select an order. Check the family and shape ID for each part.
 
 41
-00:02:08,152 --> 00:02:12,567
-Across all orders, the software finds 66 repeated shapes.
+00:04:43,000 --> 00:04:50,000
+Look up each batch ID in batches.csv. Count a part
+only once, even if it appears in two proposals.
 
 42
-00:02:12,567 --> 00:02:16,298
-DeepSeek also suggests two ways to share a process.
+00:04:50,000 --> 00:04:57,000
+Compare each flagged part with its reference.
+Check the affected interface against the specification.
 
 43
-00:02:16,458 --> 00:02:19,793
-For instance, different seals might share a cutting step.
+00:04:57,000 --> 00:05:04,000
+Read sequence.json for the proposed stages.
+The agent leaves the original CAD files unchanged.
 
 44
-00:02:19,793 --> 00:02:21,898
-We've already counted those parts.
+00:05:04,000 --> 00:05:11,000
+To reproduce the study offline, run the scheduling
+script from the repository root. No API key is required.
 
 45
-00:02:22,058 --> 00:02:24,453
-The agent's recommendations stop here.
+00:05:11,000 --> 00:05:18,000
+This replay always uses the recorded assignments.
+A new agent run produces a separate report.
 
 46
-00:02:24,453 --> 00:02:29,198
-An engineer still has to check materials, tolerances and equipment.
-
-47
-00:02:29,518 --> 00:02:34,365
-Let's see how a factory could schedule all 100 orders in a simulation.
-
-48
-00:02:34,525 --> 00:02:37,830
-Assume an engineer has cleared each group for production.
-
-49
-00:02:37,830 --> 00:02:39,932
-All orders can start at eight.
-
-50
-00:02:40,092 --> 00:02:44,017
-The 66 groups account for 409 parts.
-
-51
-00:02:44,017 --> 00:02:46,965
-We make the remaining 23 individually.
-
-52
-00:02:47,125 --> 00:02:49,980
-That gives us 89 batches to schedule.
-
-53
-00:02:49,980 --> 00:02:52,895
-Every part still points back to its order.
-
-54
-00:02:53,218 --> 00:02:58,213
-Remember order 001? Its body shares a batch with four other orders.
-
-55
-00:02:58,213 --> 00:02:59,532
-So does its lid.
-
-56
-00:02:59,692 --> 00:03:01,197
-Look at the order numbers.
-
-57
-00:03:01,197 --> 00:03:04,398
-The lid shares its batch with four different orders.
-
-58
-00:03:04,558 --> 00:03:08,293
-Necks run in a batch of 8, seals in a batch of 18.
-
-59
-00:03:08,293 --> 00:03:10,858
-The parts meet again at assembly.
-
-60
-00:03:11,185 --> 00:03:15,280
-Our factory has five stations for parts, one per family.
-
-61
-00:03:15,280 --> 00:03:19,365
-Two more handle engraving and final assembly with inspection.
-
-62
-00:03:19,525 --> 00:03:21,690
-Stations can work in parallel.
-
-63
-00:03:21,690 --> 00:03:24,532
-Each machine handles one batch at a time.
-
-64
-00:03:24,692 --> 00:03:28,047
-We sort batches by the lowest order number in each one.
-
-65
-00:03:28,047 --> 00:03:33,032
-That puts all four batches for order 001 first in line.
-
-66
-00:03:33,352 --> 00:03:36,647
-The body machine takes four minutes to set up for a new shape.
-
-67
-00:03:36,647 --> 00:03:38,698
-Each body takes two minutes.
-
-68
-00:03:38,858 --> 00:03:41,223
-For five bodies, we set up once.
-
-69
-00:03:41,223 --> 00:03:45,093
-Four minutes plus five times two gives us fourteen minutes.
-
-70
-00:03:45,418 --> 00:03:48,903
-Read the chart from left to right. Each row is a machine.
-
-71
-00:03:48,903 --> 00:03:52,498
-Orange shows setup time. Blue shows production.
-
-72
-00:03:52,658 --> 00:03:54,713
-All five machines start at eight.
-
-73
-00:03:54,713 --> 00:03:57,553
-Our lid is ready first, at 8:08.
-
-74
-00:03:58,158 --> 00:04:00,993
-Three minutes later, the necks and seals are ready.
-
-75
-00:04:00,993 --> 00:04:03,132
-Can we assemble the bottle yet?
-
-76
-00:04:03,292 --> 00:04:07,247
-Not yet. Each batch has to finish before any part moves on.
-
-77
-00:04:07,247 --> 00:04:09,565
-We get the body at 8:14.
-
-78
-00:04:09,725 --> 00:04:13,755
-The last part to arrive determines when the full kit is ready.
-
-79
-00:04:14,285 --> 00:04:17,790
-Now we engrave the customer's name on a standard body.
-
-80
-00:04:17,790 --> 00:04:21,865
-Delaying customization like this is called postponement.
-
-81
-00:04:22,025 --> 00:04:26,090
-Engraving takes one minute. Assembly and inspection take two.
-
-82
-00:04:26,090 --> 00:04:29,398
-At 8:17, the first bottle is ready.
-
-83
-00:04:29,718 --> 00:04:33,798
-What if all the parts are ready, but the assembly station is busy?
-
-84
-00:04:33,958 --> 00:04:36,743
-Order 018 waits two minutes.
-
-85
-00:04:36,743 --> 00:04:40,832
-Work can start once the parts and the station are both available.
-
-86
-00:04:41,152 --> 00:04:43,307
-We apply that rule to every order.
-
-87
-00:04:43,307 --> 00:04:47,598
-The first complete kit goes first. Order numbers break ties.
-
-88
-00:04:47,758 --> 00:04:51,653
-The body machine runs until 1:44 in the afternoon.
-
-89
-00:04:51,653 --> 00:04:54,132
-It sets the pace for the whole factory.
-
-90
-00:04:54,292 --> 00:04:56,697
-Order 090 finishes last.
-
-91
-00:04:56,697 --> 00:05:02,992
-After engraving, assembly and inspection, all 100 are done by 1:47.
-
-92
-00:05:03,318 --> 00:05:05,443
-How much time did batching save?
-
-93
-00:05:05,443 --> 00:05:09,265
-Let's use the same machines and process orders one by one.
-
-94
-00:05:09,425 --> 00:05:13,510
-Even then, consecutive parts of the same shape share a setup.
-
-95
-00:05:13,510 --> 00:05:17,032
-The last bottle comes off the line at 5:43.
-
-96
-00:05:17,192 --> 00:05:22,227
-In this simulation, batching saves 3 hours and 56 minutes overall.
-
-97
-00:05:22,227 --> 00:05:25,032
-But the first bottle takes 8 minutes longer.
-
-98
-00:05:25,192 --> 00:05:29,377
-For a rush order, try a smaller first batch and rerun the schedule.
-
-99
-00:05:29,377 --> 00:05:31,565
-Bigger isn't always better.
-
-100
-00:05:31,885 --> 00:05:34,910
-Here's the key. Group parts by what they share.
-
-101
-00:05:34,910 --> 00:05:38,820
-Schedule the machines. Then bring each order back together.
+00:05:18,000 --> 00:05:25,000
+Compare setup time on the body machine. The last
+assembly finish tells you when all orders are complete.

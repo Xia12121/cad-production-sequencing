@@ -9,6 +9,7 @@ const path = require('node:path');
 const {pathToFileURL} = require('node:url');
 const {chromium} = require('playwright-core');
 const root = path.join(__dirname, '..');
+const filmTitle = 'An Agent for Component Family Identification and Production Planning';
 
 test('Interactive factory works offline on desktop, tablet and phone', async () => {
   const browser = await chromium.launch({
@@ -81,7 +82,7 @@ test('Interactive factory works offline on desktop, tablet and phone', async () 
     assert.equal(await text('.bigtime'), '13:47');
 
     await click('guide');
-    assert.match(await text('#modal'), /DeepSeek/);
+    assert.match(await text('#modal'), /agent inferred five component families/);
     await click('example');
     assert.match(await text('#modal'), /0\.5 mm/);
     await click('seal-O015');
@@ -100,7 +101,9 @@ test('Interactive factory works offline on desktop, tablet and phone', async () 
     await slide('scrub', 347);
     assert.equal(await text('#done'), '100 / 100 done');
     await click('film');
-    assert.match(await text('#modal'), /English captions only/);
+    assert.equal(await text('#modal h2'), filmTitle);
+    assert.match(await text('#modal'), /5:25 · English captions only/);
+    await checkWidth(360);
     await click('close');
 
     for (const width of [1024, 820, 390, 360]) await checkWidth(width);
@@ -151,12 +154,21 @@ test('The chapter selector and video seek bar do not change machine times', asyn
     });
     await page.goto('https://simulator.test/?film=1');
     await page.waitForFunction(() => document.querySelector('video')?.readyState >= 2);
-    assert.equal(await page.locator('#chapter option').count(), 13);
+    assert.equal(await page.locator('#modal h2').innerText(), filmTitle);
+    for (const selector of ['#modal h2', '#runtime', '#chapter']) {
+      assert.match(await page.locator(selector).evaluate(el => getComputedStyle(el).fontFamily), /^Arial/);
+    }
+    const duration = await page.locator('video').evaluate(v => v.duration);
+    assert.equal(Number(await page.locator('#seek').getAttribute('max')), duration);
+    assert.equal(await page.locator('#chapter option').count(), 17);
     await page.locator('video').evaluate(v => v.pause());
-    await page.selectOption('#chapter', '3');
-    await page.waitForFunction(() => document.querySelector('video').currentTime > 82);
+    for (const [index, seconds] of [[3, 49], [11, 206], [16, 304]]) {
+      await page.selectOption('#chapter', String(index));
+      await page.waitForFunction(t => Math.abs(document.querySelector('video').currentTime - t) < .01, seconds);
+    }
     await page.locator('#seek').fill('106.3');
-    await page.waitForFunction(() => document.querySelector('video').currentTime > 106);
+    await page.waitForFunction(() => document.querySelector('#chapter').value === '5');
+    assert.match(await page.locator('#chapter option:checked').textContent(), /Geometric equivalence/);
     await page.keyboard.press('Escape');
     await page.waitForSelector('#modal', {state: 'hidden'});
     assert.equal(await page.locator('.bigtime').innerText(), '13:47');

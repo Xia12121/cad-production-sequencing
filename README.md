@@ -4,9 +4,9 @@ A large language model (LLM) can generate a custom product design for each custo
 
 Consider 100 customers who independently design water bottles and order one each. In the shop modeled here, setting up the body machine takes four minutes. Making a body takes two. Each unnecessary changeover consumes enough time to make two bodies. **Which components can the shop produce together while preserving all 100 designs?**
 
-https://github.com/user-attachments/assets/cb45f9c4-83b6-498d-82c2-6b71a6e82d40
+https://github.com/user-attachments/assets/a3ee8e6d-03f1-490f-8bcb-bed3d6fad128
 
-*From 100 CAD designs to a production schedule · 5 min 41 s · English captions, no narration*
+*An Agent for Component Family Identification and Production Planning* (5 min 25 s, English captions). The [five-step walkthrough](docs/discovery.md) begins at 03:47.
 
 ## 1. Discovering component families from CAD
 
@@ -14,7 +14,7 @@ We model this scenario with [100 synthetic STEP assemblies](examples/synthetic10
 
 The [CAD analysis software](docs/discovery.md) measures 432 solids and groups them into 15 structural patterns based on geometry, proportions and position within each assembly. Position helps distinguish similar shapes. A thin ring beneath a lid suggests a seal, while a wide ring around the body suggests a sleeve.
 
-DeepSeek V4 Pro interprets these observations and infers each group’s likely function. In the recorded run, it identified five component families. Bodies, necks, seals and lids appeared in all 100 orders. Sleeves appeared in 32.
+The agent interprets these observations and infers each group’s likely function. In the recorded run, it identified five component families. Bodies, necks, seals and lids appeared in all 100 orders. Sleeves appeared in 32.
 
 ## 2. Geometric compatibility within a component family
 
@@ -28,7 +28,7 @@ The same comparison guides design refinement. An engineer can check the groove a
 
 Across all five families, 409 parts fell into 66 groups of repeated geometry. The other 23 parts each required a separate job. The simulation assumes an engineer has verified materials, tolerances, interfaces and tooling for the proposed groups. This gives **89 fabrication jobs for 432 parts**.
 
-DeepSeek recommends shared operations and a sequence. A separate [scheduler](scripts/simulate_schedule.py) assigns start and finish times. Five fabrication stations run in parallel, one per family. The lowest order number in each batch sets its place in the queue. Each station releases the entire batch once processing is complete.
+The agent recommends shared operations and a sequence. A separate [scheduler](scripts/simulate_schedule.py) assigns start and finish times. Five fabrication stations run in parallel, one per family. The lowest order number in each batch sets its place in the queue. Each station releases the entire batch once processing is complete.
 
 For example, orders 001, 026, 038, 042 and 098 share one body design. The body machine starts at 08:00. After four minutes of setup and ten minutes of processing, it releases all five bodies at 08:14. Each body then rejoins the parts for its own order.
 
@@ -57,4 +57,4 @@ To regenerate both schedules from the recorded assignments, run this command fro
 python3 scripts/simulate_schedule.py --out runs/cad100
 ```
 
-The [CAD analysis guide](docs/discovery.md) covers new designs and live DeepSeek runs. A separate [five-bottle study](docs/five-bottle-demo.md) demonstrates a local repair when the target dimension and permission to edit are known.
+The [CAD analysis guide](docs/discovery.md) covers new designs and live agent runs. A separate [five-bottle study](docs/five-bottle-demo.md) demonstrates a local repair when the target dimension and permission to edit are known.
