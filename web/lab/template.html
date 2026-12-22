@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>100 Bottles · Production simulator</title>
+<meta name="description" content="Explore 100 custom bottle designs. Inspect CAD parts, change batch sizes and schedule seven workstations in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%231953e7'/%3E%3Cpath d='M8 15L20 8L32 15L20 22Z M8 21L20 28L32 21M8 27L20 34L32 27' fill='none' stroke='white' stroke-width='2.7'/%3E%3C/svg%3E">
+<!--STYLE-->
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><svg width="35" height="36" viewBox="0 0 36 36" aria-hidden="true"><path fill="#1659df" d="M1 10 18 1 35 10 18 19Z"/><path fill="#518bff" d="m1 13 17 9 17-9v5l-17 9-17-9Z"/><path fill="#1659df" d="m1 21 17 9 17-9v5l-17 9-17-9Z"/></svg>100 Bottles</div>
+  <nav id="nav"></nav>
+ </div></header>
+<main class="wrap">
+  <div class="mast"><div id="title"></div><div id="actions"></div></div>
+  <div class="stage">
+    <section class="card order">
+      <div class="cad">
+        <div id="picker"></div>
+        <div id="model"></div>
+        <div id="viewTools"></div>
+      </div>
+      <div class="detail" id="detail"></div>
+    </section>
+    <section class="card strategy" id="strategy"></section>
+  </div>
+  <section class="card timeline">
+    <div class="line-top" id="lineTop"></div>
+    <div id="transport"></div>
+    <div class="plotwrap"><div id="plot"></div></div>
+    <div id="note"></div>
+  </section>
+  <footer id="foot"></footer>
+</main>
+<dialog id="modal"><div id="contents"></div></dialog>
+<div id="tooltip" hidden></div>
+<noscript>This simulator uses JavaScript to calculate schedules in your browser.</noscript>
+<!--SCRIPTS-->
+<!--LICENSES-->
+</body>
+</html>

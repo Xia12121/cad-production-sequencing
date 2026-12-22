@@ -53,3 +53,15 @@ python3 -m unittest tests.test_schedule_100 -v
 [parts.csv](../demo-data/cad100/parts.csv) contains one row per solid. It preserves the run's order, part and shape IDs, translates the assigned family into an English role, and records batch membership only for groups of type `geometry`. A blank batch means a single part. The station times belong to this simulated shop. A new discovery run may use different labels or memberships.
 
 The script writes `batched.csv` and `individual.csv`. Filter by `station` to read a machine queue. Search `orders` for an ID to trace a bottle. During fabrication, IDs in `orders` and `parts` correspond by position. Each file includes 100 engraving jobs and 100 assembly jobs in addition to fabrication.
+
+## Interactive simulator
+
+[Download the simulator](https://raw.githubusercontent.com/Xia12121/cad-production-sequencing/main/100-bottles-demo.zip), unzip it and open `index.html`. It works offline. To use the video offline, download the [captioned MP4](https://raw.githubusercontent.com/Xia12121/cad-production-sequencing/main/media/100-bottles-en.mp4) separately.
+
+The browser replays the recorded assignment of actual part IDs to orders, roles and matching geometry. For these rotationally symmetric examples, [profiles.json](../demo-data/cad100/profiles.json) records each solid’s radius and height coordinates in millimeters, measured from the STEP assembly. The viewer revolves these profiles to draw the model. Colors and exploded-view distances illustrate the parts. Other shapes would require different rendering.
+
+A lower batch limit splits a matching group in order-number sequence, then queues the smaller lots by their lowest order number. A limit of two gives a first bottle at 08:11 and a last bottle at 15:51 with the original machine times. One-by-one mode uses the very same setup rules. Change setup time, body cycle time or assembly time to rerun the calculation. The software recomputes every start and finish in the browser without another model call.
+
+Select a task bar to follow its first order, or keep following the current order if it belongs to that task. Use the time slider to count completed orders. In the single-order view the chart zooms to the selected order’s work window. The clock still shows factory time.
+
+To rebuild the standalone page and ZIP, run `python3 scripts/build_lab.py`. With a recent Node.js installation, run `node --test tests/lab-schedule.cjs` to compare all 921 jobs in the standard scenarios with the recorded CSV files.

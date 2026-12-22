@@ -2,15 +2,21 @@
 
 ## 100 bottles. One factory.
 
-A hundred customers each order a different bottle. The designs are ready. Which parts can share a production run, and when will the last bottle leave the shop?
+A hundred customers each order a different bottle. Which parts can share a production run, and when will the last bottle leave the shop?
 
-[![Watch 100 bottles. One factory. An exploded view of the blue bottle from order 001.](media/bottles-cover.jpg)](https://raw.githubusercontent.com/Xia12121/cad-production-sequencing/main/media/100-bottles-en.mp4)
+**[Download the interactive simulator](https://raw.githubusercontent.com/Xia12121/cad-production-sequencing/main/100-bottles-demo.zip)** · [Silent film with English captions · 5:41](https://raw.githubusercontent.com/Xia12121/cad-production-sequencing/main/media/100-bottles-en.mp4) · [English SRT](media/100-bottles-en.srt)
 
-**[Watch or download the English film · 5:41](https://raw.githubusercontent.com/Xia12121/cad-production-sequencing/main/media/100-bottles-en.mp4)** · [English subtitles](media/100-bottles-en.srt) · [Schedule and assumptions](docs/scheduling-100.md) · [Batched jobs](demo-data/cad100/batched.csv) · [Individual jobs](demo-data/cad100/individual.csv)
+Unzip the simulator and open **index.html**. Switch between English and Chinese. The simulator runs locally in your browser, with no sign-in, API key or installation.
 
-The film has 13 chapters. Jump to **01:22** to compare seals, **03:45** to follow the first bottle, or **04:41** for the full machine schedule.
+[![Explore an exploded 3D bottle, select a batch and follow it through seven machine queues.](docs/production-simulator.jpg)](https://raw.githubusercontent.com/Xia12121/cad-production-sequencing/main/100-bottles-demo.zip)
 
-Follow order 001 through the shop. Its body shares a batch with orders 026, 038, 042 and 098. Its lid shares a batch with four *different* orders. The lid arrives at 08:08. Why does engraving have to wait until 08:14?
+### Try three experiments
+
+1. **Follow order 001.** Select the body, then the lid. Each shares a batch with four different orders. Select **Order 001** on the machine schedule and press play. The lid arrives at 08:08. Why does engraving wait until 08:14?
+2. **Compare the seals.** Open **How it works → Compare two seals**. P3 and P65 have the same outer diameter, bore and thickness. A 0.5 mm groove changes which batch each can join.
+3. **Test a rush order.** Move **Max batch size** from 18 to 2. Compare the first and last finish times. Try **One by one**, change the machine times, or export your schedule as CSV. **Reset** restores the assumptions in the film.
+
+The [13-chapter film](https://raw.githubusercontent.com/Xia12121/cad-production-sequencing/main/media/100-bottles-en.mp4) has embedded English captions and no audio track. Jump to **01:22** for the seal comparison, **03:45** for the first bottle, or **04:41** for the full machine schedule.
 
 ### What the agent found
 

@@ -8,3 +8,6 @@ web/assets/** linguist-vendored
 demo-data/** linguist-generated=true
 *.mp4 binary
 *.srt text eol=lf
+
+index.html linguist-generated=true
+100-bottles-demo.zip binary
