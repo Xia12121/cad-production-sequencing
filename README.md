@@ -4,11 +4,13 @@
 
 A hundred customers each order a different bottle. Which parts can share a production run, and when will the last bottle leave the shop?
 
-**[Download the interactive simulator](https://raw.githubusercontent.com/Xia12121/cad-production-sequencing/main/100-bottles-demo.zip)** · [Silent film with English captions · 5:41](https://raw.githubusercontent.com/Xia12121/cad-production-sequencing/main/media/100-bottles-en.mp4) · [English SRT](media/100-bottles-en.srt)
+**[Launch the interactive demo](https://xia12121.github.io/cad-production-sequencing/)** · **[中文演示](https://xia12121.github.io/cad-production-sequencing/?lang=zh)** · [Watch the silent film · 5:41](https://xia12121.github.io/cad-production-sequencing/?film=1)
 
-Unzip the simulator and open **index.html**. Switch between English and Chinese. The simulator runs locally in your browser, with no sign-in, API key or installation.
+[Offline simulator](https://raw.githubusercontent.com/Xia12121/cad-production-sequencing/main/100-bottles-demo.zip) · [Download MP4](https://raw.githubusercontent.com/Xia12121/cad-production-sequencing/main/media/100-bottles-en.mp4) · [English SRT](media/100-bottles-en.srt)
 
-[![Explore an exploded 3D bottle, select a batch and follow it through seven machine queues.](docs/production-simulator.jpg)](https://raw.githubusercontent.com/Xia12121/cad-production-sequencing/main/100-bottles-demo.zip)
+Select a part on the 3D model, then change the batch size to recalculate all seven machine queues. The simulator runs in your browser without an API key or sign-in. For offline use, unzip the download and open **index.html**.
+
+[![Explore an exploded 3D bottle, select a batch and follow it through seven machine queues.](docs/production-simulator.jpg)](https://xia12121.github.io/cad-production-sequencing/)
 
 ### Try three experiments
 

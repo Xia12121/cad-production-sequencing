@@ -56,7 +56,7 @@ The script writes `batched.csv` and `individual.csv`. Filter by `station` to rea
 
 ## Interactive simulator
 
-[Download the simulator](https://raw.githubusercontent.com/Xia12121/cad-production-sequencing/main/100-bottles-demo.zip), unzip it and open `index.html`. It works offline. To use the video offline, download the [captioned MP4](https://raw.githubusercontent.com/Xia12121/cad-production-sequencing/main/media/100-bottles-en.mp4) separately.
+[Launch the online demo](https://xia12121.github.io/cad-production-sequencing/) or [download the simulator](https://raw.githubusercontent.com/Xia12121/cad-production-sequencing/main/100-bottles-demo.zip), unzip it and open `index.html`. It works offline. To use the video offline, download the [captioned MP4](https://raw.githubusercontent.com/Xia12121/cad-production-sequencing/main/media/100-bottles-en.mp4) separately.
 
 The browser replays the recorded assignment of actual part IDs to orders, roles and matching geometry. For these rotationally symmetric examples, [profiles.json](../demo-data/cad100/profiles.json) records each solid’s radius and height coordinates in millimeters, measured from the STEP assembly. The viewer revolves these profiles to draw the model. Colors and exploded-view distances illustrate the parts. Other shapes would require different rendering.
 
@@ -65,3 +65,5 @@ A lower batch limit splits a matching group in order-number sequence, then queue
 Select a task bar to follow its first order, or keep following the current order if it belongs to that task. Use the time slider to count completed orders. In the single-order view the chart zooms to the selected order’s work window. The clock still shows factory time.
 
 To rebuild the standalone page and ZIP, run `python3 scripts/build_lab.py`. With a recent Node.js installation, run `node --test tests/lab-schedule.cjs` to compare all 921 jobs in the standard scenarios with the recorded CSV files.
+
+For the offline browser test, install Playwright with Chromium and run `node --test tests/lab-browser.cjs`. Alternatively, use `playwright-core` with `CHROME_PATH` set to the Chrome or Chromium executable.

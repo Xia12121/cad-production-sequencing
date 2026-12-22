@@ -1,0 +1,123 @@
+// Install playwright and run npx playwright install chromium, or install playwright-core
+// and set CHROME_PATH to the full path of your Chrome or Chromium executable.
+// Run from the repository root with node --test tests/lab-browser.cjs.
+'use strict';
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const {pathToFileURL} = require('node:url');
+const {chromium} = require('playwright-core');
+const root = path.join(__dirname, '..');
+
+test('Interactive factory works offline on desktop, tablet and phone', async () => {
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROME_PATH || undefined,
+    args: ['--enable-unsafe-swiftshader']
+  });
+  try {
+    const page = await browser.newPage({
+      viewport: {width: 1390, height: 960}, offline: true, acceptDownloads: true
+    });
+    page.setDefaultTimeout(5000);
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+    page.on('request', r => { if (/^https?:/.test(r.url())) errors.push(r.url()); });
+    const action = key => page.locator('[data-action="' + key + '"]');
+    const click = key => action(key).first().click();
+    const text = selector => page.locator(selector).innerText();
+    const slide = (id, value) => page.locator('#' + id).fill(String(value));
+    async function checkWidth(width) {
+      await page.setViewportSize({width, height: 850});
+      // The Gantt chart has its own scroll container. The page itself must fit.
+      const overflow = await page.evaluate(() => {
+        const items = ['html', '.cad', '.detail', '#strategy', '#modal[open]'];
+        return [...document.querySelectorAll(items.join(','))]
+          .filter(e => e.scrollWidth > e.clientWidth + 2)
+          .map(e => [e.id || e.className || e.tagName, e.scrollWidth, e.clientWidth]);
+      });
+      assert.deepEqual(overflow, [], 'Horizontal overflow at ' + width + 'px: ' + JSON.stringify(overflow));
+    }
+    async function checkExport(mode) {
+      const [download] = await Promise.all([page.waitForEvent('download'), click('csv')]);
+      assert.ok(download.suggestedFilename().endsWith(mode + '.csv'));
+      const actual = await fs.readFile(await download.path(), 'utf8');
+      const expected = await fs.readFile(path.join(root, 'demo-data/cad100', mode + '.csv'), 'utf8');
+      assert.equal(actual, expected);
+      await download.delete();
+    }
+
+    await page.goto(pathToFileURL(path.join(root, 'index.html')).href);
+    await page.locator('#order').waitFor();
+    assert.equal(await page.locator('#order option').count(), 100);
+    assert.equal(await page.locator('.job').count(), 289);
+    assert.equal(await text('.bigtime'), '13:47');
+    assert.equal(await page.locator('#order').inputValue(), 'O001');
+    assert.match(await text('#detail'), /B002/);
+    await click('whole');
+    assert.equal(await action('whole').getAttribute('aria-pressed'), 'true');
+    await click('exploded');
+    await click('pick-Lid');
+    assert.match(await text('#detail .insight'), /B004/);
+    await click('order-O003');
+    assert.equal(await page.locator('#order').inputValue(), 'O003');
+    assert.equal(await action('pick-Sleeve').count(), 1);
+    await checkExport('batched');
+    await click('individual');
+    assert.equal(await text('.bigtime'), '17:43');
+    assert.equal(await page.locator('.job').count(), 632);
+    assert.ok(await page.locator('#cap').isDisabled());
+    await checkExport('individual');
+    await click('batched');
+    await slide('cap', 2);
+    assert.equal(await text('.bigtime'), '15:51');
+    assert.match(await text('.stats'), /08:11/);
+    await click('settings');
+    await slide('bodyTime', 3);
+    await click('apply');
+    assert.notEqual(await text('.bigtime'), '15:51');
+    await click('reset');
+    assert.equal(await text('.bigtime'), '13:47');
+
+    await click('guide');
+    assert.match(await text('#modal'), /DeepSeek/);
+    await click('example');
+    assert.match(await text('#modal'), /0\.5 mm/);
+    await click('seal-O015');
+    assert.equal(await page.locator('#order').inputValue(), 'O015');
+    assert.match(await text('#detail .insight'), /B042/);
+    await page.selectOption('#order', 'O018');
+    await click('trace');
+    await slide('scrub', 81);
+    assert.equal(await text('#liveStatus'), 'Waiting for assembly');
+    await slide('scrub', 85);
+    assert.equal(await text('#liveStatus'), 'Complete');
+    await click('all');
+    await click('play');
+    await page.waitForFunction(() => Number(document.querySelector('#scrub').value) > 0);
+    await click('play');
+    await slide('scrub', 347);
+    assert.equal(await text('#done'), '100 / 100 done');
+    await click('film');
+    assert.match(await text('#modal'), /English captions only/);
+    await click('close');
+
+    for (const width of [1024, 820, 390, 360]) await checkWidth(width);
+    await click('language');
+    assert.equal(await page.locator('html').getAttribute('lang'), 'zh-CN');
+    assert.match(await text('#detail'), /订单/);
+    await checkWidth(390);
+    await click('guide');
+    await checkWidth(390);
+    await click('lesson');
+    assert.equal(await page.locator('#order').inputValue(), 'O001');
+    await slide('scrub', 11);
+    assert.match(await text('#liveStatus'), /3\/4/);
+    await click('language');
+    assert.equal(await page.locator('html').getAttribute('lang'), 'en');
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+});

@@ -128,7 +128,18 @@ dialog.film{width:min(1020px,96vw)}
 #contents{padding:25px 27px 29px}
 #contents h2{font-size:21px}#contents h3{margin-top:20px}
 #contents p{margin:7px 0 15px;color:#465a73;font-size:14px;line-height:1.6}
-#contents video{width:100%;display:block;border-radius:10px;margin-top:15px;aspect-ratio:16 / 9;background:#102945}
+#screen{background:#0b1d34;overflow:hidden;border-radius:11px;margin-top:16px;color:white}
+#screen video{width:100%;display:block;aspect-ratio:16/9;object-fit:contain;max-height:max(140px,calc(90dvh - 244px));cursor:pointer}
+#screen:fullscreen{display:flex;flex-direction:column;justify-content:center;align-items:stretch;border-radius:0;margin:0;background:#000}
+#screen:fullscreen video{max-height:calc(100dvh - 50px)}
+.filmbar{display:flex;align-items:center;padding:6px 12px;gap:10px;height:45px;background:#0b1d34;font-size:12px}
+.filmbar button{width:28px;height:32px;color:white}.filmbar button:hover:not(:disabled){color:#50ddc4}
+.filmbar input{width:0;flex:1;accent-color:#38d9bc}
+#chapter{color:var(--ink);background:#f1f6fe;border:1px solid #d4dfe9;padding:7px 10px;border-radius:8px;margin-top:14px;max-width:100%;font-size:13px}
+#contents.film{display:block}dialog.film #contents p{font-size:12px;display:inline-block;margin:12px}
+dialog.film #contents .btn{float:right;margin-top:10px}
+dialog.film #contents:after{content:"";display:block;clear:both}
+@media(max-width:660px){dialog.film #contents p{display:block;margin:8px 0}dialog.film #contents .btn{float:none;margin:0}#chapter{width:100%}}
 #contents .switch{margin-top:15px}
 #contents .chips{margin-top:16px}
 #contents .pair .link{white-space:normal}
@@ -738,12 +749,12 @@ function drawDetail(){
    return btn('pick-'+v.role, '<span class="row">'+ico(v.role,19)+name(v.role)+'</span><span>'+j.task+'</span><span>'+j.quantity+'</span><span>'+clock(j.finish)+'</span>', 'part'+(v.role===active?' active':''), v.part+' · '+v.shape,'aria-pressed="'+(v.role===active)+'"');
  }).join('');
  const intro=pair('<h3>'+name(active)+say(' · ',' · ')+job.task+'</h3>',btn('why',say('Why this batch?','为什么这样分？')+ico('next',13),'link'));
- const math=say(m(job.setup)+' setup + '+job.quantity+' × '+m(job.unit),m(job.setup)+' 准备 + '+job.quantity+' × '+m(job.unit))+' = <b>'+m(job.finish-job.start)+'</b>';
+ const math=say(m(job.setup)+' setup + '+job.quantity+' × '+m(job.unit),'准备 '+m(job.setup)+' + '+job.quantity+' × '+m(job.unit))+' = <b>'+m(job.finish-job.start)+'</b>';
  const members=job.orders.length>6?chips(job.orders.slice(0,5).includes(order)?job.orders.slice(0,5):[order,...job.orders.filter(o=>o!==order).slice(0,4)]).replace('</div>',btn('why','+'+(job.quantity-5),'chip',say('See all orders','查看全部订单'))+'</div>'):chips(job.orders);
  $('detail').innerHTML=head+el('parts',cols+parts)+el('insight',intro+'<div class="small" style="margin-top:6px">'+say(job.quantity===1?'This task serves one order.':'Orders sharing this batch',job.quantity===1?'本次任务仅对应一单。':'本批次对应的订单')+'</div>'+members+el('math',math));
 }
 function drawStrategy(){
- const batched=options.mode==='batched',limit=batched?options.limit||18:1;
+ const batched=options.mode==='batched',limit=options.limit||18;
  $('strategy').innerHTML=pair('<h2>'+say('Production strategy','生产策略')+'</h2>',btn('reset',ico('reset',13)+say('Reset','重置'),'mini'))+
  el('switch',toggle('batched',ico('batch',16)+say('Batch parts','合批生产'),batched)+toggle('individual',ico('single',16)+say('One by one','逐件生产'),!batched))+
  '<div id="limitWrap">'+pair('<label for="cap">'+say('Max batch size','每批数量上限')+'</label>','<span id="capLabel"></span>')+
@@ -753,13 +764,13 @@ function drawStrategy(){
 function drawImpact(){
  const cap=$('cap');
  cap.style.setProperty('--pos',100*(cap.value-1)/17+'%');
- $('capLabel').innerHTML=tag(cap.value+say(cap.value==='1'?' part':' parts',' 件'),'blue');
+ $('capLabel').innerHTML=tag(cap.disabled?say('Off','未启用'):cap.value+say(cap.value==='1'?' part':' parts',' 件'),'blue');
  const {last,first,batches,setups}=plan.stats,diff=base.stats.last-last;
  const duration=n=>Math.floor(n/60)+say('h ',' 小时 ')+(n%60)+say('m',' 分钟');
  const bar=(txt,val,blue=false)=>el('compare','<span>'+txt+'</span><div class="track"><i class="'+(blue?'strong':'')+'" style="width:'+100*val/Math.max(base.stats.last,last)+'%"></i></div><b>'+clock(val)+'</b>');
- const comp=options.mode==='individual'?Factory.plan(PARTS,{...options,mode:'batched',limit:0}).stats.last:last;
+ const comp=options.mode==='individual'?Factory.plan(PARTS,{...options,mode:'batched'}).stats.last:last;
  $('impact').innerHTML=el('small',say('All orders complete','全部订单完工'))+
- el('row result','<span class="bigtime">'+clock(last)+'</span>'+(diff?tag(duration(Math.abs(diff))+say(diff>0?' earlier':' later',diff>0?' 提前':' 延后'),diff<0?'blue':''):tag(say('Individual baseline','逐件生产基准'),'blue')))+
+ el('row result','<span class="bigtime">'+clock(last)+'</span>'+(diff?tag((zh?(diff>0?'提前 ':'延后 ')+duration(Math.abs(diff)):duration(Math.abs(diff))+(diff>0?' earlier':' later')),diff<0?'blue':''):tag(options.mode==='individual'?say('Individual baseline','逐件生产基准'):say('Same finish','相同完工时间'),'blue')))+
  bar(say('Batched','合批'),comp,options.mode==='batched')+bar(say('Individual','逐件'),base.stats.last,options.mode==='individual')+
  el('stats',[[say('First bottle','首件完工'),clock(first)],[say('Part batches','零件批次'),batches],[say('Setups','设备准备'),setups]].map(([t,v])=>'<div><div class="small">'+t+'</div><b>'+v+'</b></div>').join(''));
 }
@@ -894,7 +905,7 @@ function evidence(){
  const height=Math.round((Math.max(...z)-Math.min(...z))*100)/100;
  const job=current.parts[p.part],matches=PARTS.filter(v=>p.role===v.role&&p.shape===v.shape);
  const trace=say('This task contains ','本次任务包含 ')+job.quantity+say(' of '+matches.length+' matching parts.',' 件。同规格共 '+matches.length+' 件。');
- const approval=say('The simulation assumes that materials, tolerances and tooling have passed review. Matching geometry alone cannot authorize production.','模拟假设材料、公差和工装已通过复核。几何吻合这一条本身还不足以投产。');
+ const approval=say('An engineer still has to check materials, tolerances and tooling. This simulation assumes those checks passed.','模拟假设材料、公差和工装已通过复核。仅凭几何吻合还不能投产。');
  const reason=options.mode==='individual'?say('One-by-one mode releases each part separately.','逐件模式下，每件单独加工并交付。'):job.quantity<matches.length?say('The current batch limit splits matching parts in order number sequence.','按当前批量上限和订单编号，匹配零件分批加工。'):say('The software groups parts by function and 3D shape, including small features.','程序在功能家族内按三维形状分组，局部细节也要匹配。');
  const outside=Math.round(Math.max(...radii)*200)/100;
  let html='<p>'+orderLabel(order)+' · '+name(active)+' '+p.part+' · '+say('Shape ','形状 ')+p.shape+'</p>';
@@ -916,8 +927,41 @@ function settings(){
 }
 function video(){
  const path='media/100-bottles-en.mp4',url='https://raw.githubusercontent.com/Xia12121/cad-production-sequencing/main/'+path;
- showModal('100 Bottles. One Factory.',(offline?'':'<video autoplay muted playsinline controls preload="metadata" src="'+path+'"></video>')+
+ const chapters=[
+ [0,'One factory','一家工厂'],[18.033,'Reading the CAD','读取 CAD'],[54.133,'Finding families','识别家族'],[82.267,'Checking geometry','几何对比'],
+ [127.867,'Batch candidates','合批候选'],[149.233,'Factory assumptions','车间假设'],[172.933,'Tracking an order','追踪订单'],[190.9,'Machine queues','设备队列'],[225.133,'The first bottle','第一只水杯'],
+ [269.433,'Waiting for assembly','等待装配'],[280.867,'The full schedule','全厂排程'],[303.033,'The trade-off','比较策略'],[331.6,'From parts to orders','按订单装配']];
+ const options=chapters.map(([t,en,cn],i)=>'<option value="'+i+'">'+String(i+1).padStart(2,'0')+' · '+say(en,cn)+'</option>').join('');
+ const player='<div id="screen"><video autoplay muted playsinline preload="metadata" poster="media/bottles-cover.jpg" src="'+path+'"></video>'+
+ '<div class="filmbar"><button id="videoToggle"></button><span id="runtime">0:00</span><input type="range" min="0" max="341" step="0.1" value="0" id="seek" aria-label="'+say('Seek','视频进度')+'"><span>5:41</span>'+
+ '<button id="full" aria-label="'+say('Full screen','全屏')+'"><svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="2" fill="none"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></div></div>'+
+ '<select id="chapter" aria-label="'+say('Chapter','章节')+'">'+options+'</select>';
+ showModal('100 Bottles. One Factory.',(offline?'':player)+
  '<p>'+say('5:41 · English captions only.','5 分 41 秒 · 英文字幕，无音轨。')+(offline?say(' The standalone simulator works offline. Download the film separately from GitHub.','模拟器可以离线使用，视频可从 GitHub 单独下载。'):'')+'</p><a class="btn" href="'+url+'" target="_blank" rel="noopener">'+ico('download')+say('Download MP4','下载视频')+'</a>','film');
+ if(offline)return;
+ const v=$('screen').querySelector('video'),sw=$('videoToggle'),chap=$('chapter'),seek=$('seek'),time=$('runtime'),full=$('full');
+ function state(){
+   sw.innerHTML=ico(v.paused?'play':'pause',18);
+   sw.title=v.paused?say('Play','播放'):say('Pause','暂停');
+   sw.setAttribute('aria-label',sw.title);
+ }
+ function toggleVideo(){if(v.paused)v.play().catch(state);else v.pause()}
+ function progress(){
+    const t=v.currentTime;
+    seek.value=t;
+    time.textContent=Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+    chap.selectedIndex=chapters.filter(c=>c[0]<=t+.001).length-1;
+ }
+ state();v.onplay=state;v.onpause=state;v.ontimeupdate=progress;
+ sw.onclick=toggleVideo;v.onclick=toggleVideo;
+ seek.oninput=()=>{v.currentTime=Number(seek.value)};
+ chap.onchange=()=>{v.currentTime=chapters[Number(chap.value)][0]+.1};
+ full.onclick=()=>{
+    if(document.fullscreenElement){document.exitFullscreen();return}
+    if($('screen').requestFullscreen)$('screen').requestFullscreen().catch(()=>v.webkitEnterFullscreen?.());
+    else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();
+    else v.controls=true;
+ };
 }
 function draw(resetTime=true){head();drawModel();drawDetail();drawStrategy();timeline(resetTime)}
 function refresh(){calc();drawDetail();drawStrategy();timeline(true)}
@@ -988,6 +1032,7 @@ document.addEventListener('input',e=>{
  }
 });
 calc();draw();
+if(params.get('film')==='1')video();
 })();
 </script>
 <!--
