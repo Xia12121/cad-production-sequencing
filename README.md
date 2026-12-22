@@ -4,7 +4,7 @@ A language model can generate a different product for every customer. A small ma
 
 **When can a local CAD repair turn a one-off part into a batch member?** The agent identifies functional families across 100 synthetic bottle assemblies. A local CAD tool uses matching designs and a mating neck to correct eight deliberately undersized shoulders. Regrouping the verified solids eliminates eight body setups and brings the simulated finish forward by **32 minutes** under the same batching policy.
 
-[![Compare the shoulder of order 026 before and after refinement. Select the image to open the film.](docs/shoulder-refinement.jpg)](media/100-bottles-en.mp4)
+[![Linhan Xia, advised by Prof. Yifu Li. Open the 100-bottle film.](media/bottles-cover.jpg)](media/100-bottles-en.mp4?raw=true)
 
 **[Watch the film](media/100-bottles-en.mp4?raw=true)** · 4 min 10 s · English narration and captions · [Subtitles](media/100-bottles-en.srt) · [Run the demo](#run-the-demo) · [中文说明](docs/guide.zh-CN.md)
 
@@ -33,6 +33,8 @@ This distinction matters for seals. Two profiles share a 48 mm outer diameter, a
 We introduce a 0.8 mm diameter shortfall into [copies of eight assemblies](examples/refinement100/before/), one per body platform. The other 92 assemblies stay as supplied. The [test specification](examples/refinement100/spec.json) requires the shoulder diameter to match its own neck within ±0.10 mm and the radial contact width to reach at least 1.90 mm. These are assumptions for this synthetic study.
 
 For **order 026**, [body P108 before repair](examples/refinement100/before/O026.step) measures 47.2 mm across the joint. Its mating neck and four conforming bodies in orders 001, 038, 042 and 098 agree on 48.0 mm. The [repair routine](manufacturing/refinement.py) changes only the outer radius at the top of the shoulder. The contact width grows from 1.6 to 2.0 mm while the bore stays at 44 mm.
+
+![Order 026 before and after refinement. The shoulder diameter changes from 47.2 to 48.0 mm.](docs/shoulder-refinement.jpg)
 
 The program reopens the [revised STEP assembly](demo-data/refinement100/cad/after/O026.step), verifies the section and checks the other solids at their original positions. It repeats solid matching over all 432 parts, withholding the eight bodies’ original shape and batch labels. P108 moves from an individual job into B002, which grows from four bodies to five. See [all eight measurements and references](demo-data/refinement100/cad/report.json).
 
