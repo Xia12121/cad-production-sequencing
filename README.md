@@ -6,7 +6,9 @@ A language model can generate a different product for every customer. A small ma
 
 https://github.com/user-attachments/assets/7821eab7-aab7-4469-9aff-8c669c77d083
 
-*Algorithm overview · 3 min 14 s · English narration and captions* &nbsp; [Download video](https://raw.githubusercontent.com/Xia12121/cad-production-sequencing/main/media/100-bottles-en.mp4) · [Subtitles](media/100-bottles-en.srt) · [Run the demo](#run-the-demo)
+*3 min 14 s · English narration and captions.* If playback starts muted, select the speaker icon to hear the narration.
+
+[Download video](https://raw.githubusercontent.com/Xia12121/cad-production-sequencing/main/media/100-bottles-en.mp4) · [Subtitles](media/100-bottles-en.srt) · [Run the demo](#run-the-demo)
 
 ## How the method works
 
