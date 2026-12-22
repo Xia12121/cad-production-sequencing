@@ -121,3 +121,47 @@ test('Interactive factory works offline on desktop, tablet and phone', async () 
     await browser.close();
   }
 });
+
+test('The chapter selector and video seek bar do not change machine times', async () => {
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROME_PATH || undefined,
+    args: ['--enable-unsafe-swiftshader']
+  });
+  try {
+    const page = await browser.newPage();
+    page.setDefaultTimeout(8000);
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    const film = await fs.readFile(path.join(root, 'media/100-bottles-en.mp4'));
+    await page.route('**/*', route => {
+      const pathname = new URL(route.request().url()).pathname;
+      if (pathname === '/') return route.fulfill({path: path.join(root, 'index.html')});
+      // Seeking requires the byte ranges supported by GitHub Pages.
+      if (pathname === '/media/100-bottles-en.mp4') {
+        const [a,b] = (route.request().headers().range || 'bytes=0-').slice(6).split('-');
+        const start=Number(a), end=Math.min(start + 1024*1024 - 1, b ? Number(b) : film.length - 1);
+        return route.fulfill({status:206, contentType:'video/mp4',
+          headers:{'Accept-Ranges':'bytes', 'Content-Range':'bytes '+start+'-'+end+'/'+film.length},
+          body:film.subarray(start, end+1)});
+      }
+      if (pathname === '/media/bottles-cover.jpg') {
+        return route.fulfill({path: path.join(root, pathname)});
+      }
+      return route.abort();
+    });
+    await page.goto('https://simulator.test/?film=1');
+    await page.waitForFunction(() => document.querySelector('video')?.readyState >= 2);
+    assert.equal(await page.locator('#chapter option').count(), 13);
+    await page.locator('video').evaluate(v => v.pause());
+    await page.selectOption('#chapter', '3');
+    await page.waitForFunction(() => document.querySelector('video').currentTime > 82);
+    await page.locator('#seek').fill('106.3');
+    await page.waitForFunction(() => document.querySelector('video').currentTime > 106);
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('#modal', {state: 'hidden'});
+    assert.equal(await page.locator('.bigtime').innerText(), '13:47');
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+});

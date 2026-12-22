@@ -360,7 +360,7 @@ document.addEventListener('input',e=>{
    calc();drawDetail();drawImpact();timeline(true);
  }else if(b.id==='scrub'){
    stop();minute=Number(b.value);updateClock();
- }else if(b.closest('#contents')&&b.type==='range'){
+ }else if(b.matches('#contents .timing input[type=range]')){
    b.style.setProperty('--pos',100*(b.value-b.min)/(b.max-b.min)+'%');
    $('v-'+b.id).textContent=b.id==='setupScale'?b.value+'×':m(b.value);
  }
