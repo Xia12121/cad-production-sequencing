@@ -1,0 +1,403 @@
+1
+00:00:00,455 --> 00:00:04,120
+Imagine a hundred customers, each ordering one bottle.
+
+2
+00:00:04,120 --> 00:00:06,165
+Every design is different.
+
+3
+00:00:06,325 --> 00:00:09,440
+The designs are ready. At eight tomorrow morning,
+
+4
+00:00:09,440 --> 00:00:11,398
+what should the factory make first?
+
+5
+00:00:11,558 --> 00:00:13,813
+Follow order 001.
+
+6
+00:00:13,813 --> 00:00:17,998
+We'll see when the first bottle is ready, and what holds up the last.
+
+7
+00:00:18,318 --> 00:00:21,593
+We start with 100 simulated bottle designs.
+
+8
+00:00:21,593 --> 00:00:24,232
+Each order comes with its own STEP file.
+
+9
+00:00:24,392 --> 00:00:26,147
+Take the first bottle apart.
+
+10
+00:00:26,147 --> 00:00:29,998
+From the bottom up, there's a body, a neck, a seal and a lid.
+
+11
+00:00:30,158 --> 00:00:32,623
+The software gives each solid an ID
+
+12
+00:00:32,623 --> 00:00:35,965
+and records its dimensions, shape and position.
+
+13
+00:00:36,125 --> 00:00:38,450
+This blue ring is part P3.
+
+14
+00:00:38,450 --> 00:00:43,265
+Whichever batch it joins, we can trace it back to order 001.
+
+15
+00:00:43,425 --> 00:00:47,615
+How do 100 bottles turn into 432 parts?
+
+16
+00:00:47,825 --> 00:00:50,530
+Each bottle has those four basic parts.
+
+17
+00:00:50,530 --> 00:00:54,098
+Of those bottles, 32 have a sleeve as well.
+
+18
+00:00:54,418 --> 00:00:57,868
+At first, the software can't tell a sleeve from a seal.
+
+19
+00:00:58,658 --> 00:01:02,343
+It compares surface features, proportions and positions.
+
+20
+00:01:02,343 --> 00:01:05,132
+Similar parts fall into 15 groups.
+
+21
+00:01:05,292 --> 00:01:08,117
+DeepSeek then infers what each part does.
+
+22
+00:01:08,117 --> 00:01:11,265
+For these two rings, the clue is where they sit.
+
+23
+00:01:11,425 --> 00:01:14,070
+The thin ring fits between the neck and lid.
+
+24
+00:01:14,070 --> 00:01:16,398
+The wide one wraps around the body.
+
+25
+00:01:16,558 --> 00:01:19,433
+DeepSeek identifies a seal and a sleeve.
+
+26
+00:01:19,433 --> 00:01:22,223
+It finds five part families in all.
+
+27
+00:01:22,552 --> 00:01:24,427
+Every bottle needs a seal.
+
+28
+00:01:24,427 --> 00:01:27,865
+Could we buy just one kind for all 100 orders?
+
+29
+00:01:28,025 --> 00:01:31,050
+These three measure 48 millimeters across,
+
+30
+00:01:31,050 --> 00:01:35,532
+with a 44-millimeter opening. Each is 2 millimeters thick.
+
+31
+00:01:35,692 --> 00:01:39,947
+The software aligns the first two seals and measures the overlap.
+
+32
+00:01:39,947 --> 00:01:42,798
+The two shapes overlap almost perfectly.
+
+33
+00:01:42,958 --> 00:01:44,913
+Now slice through the third seal.
+
+34
+00:01:44,913 --> 00:01:48,365
+See that groove on top? It's half a millimeter deep.
+
+35
+00:01:48,685 --> 00:01:50,690
+An engineer checks the drawing.
+
+36
+00:01:50,690 --> 00:01:53,665
+If the customer asked for that groove, it stays.
+
+37
+00:01:53,825 --> 00:01:56,970
+If it's a mistake, use an approved seal as a guide.
+
+38
+00:01:56,970 --> 00:02:00,098
+Propose a local fix, then check the fit again.
+
+39
+00:02:00,258 --> 00:02:02,143
+We kept the original designs.
+
+40
+00:02:02,143 --> 00:02:07,832
+At this size, 18 flat seals and 7 grooved seals form separate groups.
+
+41
+00:02:08,152 --> 00:02:12,567
+Across all orders, the software finds 66 repeated shapes.
+
+42
+00:02:12,567 --> 00:02:16,298
+DeepSeek also suggests two ways to share a process.
+
+43
+00:02:16,458 --> 00:02:19,793
+For instance, different seals might share a cutting step.
+
+44
+00:02:19,793 --> 00:02:21,898
+We've already counted those parts.
+
+45
+00:02:22,058 --> 00:02:24,453
+The agent's recommendations stop here.
+
+46
+00:02:24,453 --> 00:02:29,198
+An engineer still has to check materials, tolerances and equipment.
+
+47
+00:02:29,518 --> 00:02:34,365
+Let's see how a factory could schedule all 100 orders in a simulation.
+
+48
+00:02:34,525 --> 00:02:37,830
+Assume an engineer has cleared each group for production.
+
+49
+00:02:37,830 --> 00:02:39,932
+All orders can start at eight.
+
+50
+00:02:40,092 --> 00:02:44,017
+The 66 groups account for 409 parts.
+
+51
+00:02:44,017 --> 00:02:46,965
+We make the remaining 23 individually.
+
+52
+00:02:47,125 --> 00:02:49,980
+That gives us 89 batches to schedule.
+
+53
+00:02:49,980 --> 00:02:52,895
+Every part still points back to its order.
+
+54
+00:02:53,218 --> 00:02:58,213
+Remember order 001? Its body shares a batch with four other orders.
+
+55
+00:02:58,213 --> 00:02:59,532
+So does its lid.
+
+56
+00:02:59,692 --> 00:03:01,197
+Look at the order numbers.
+
+57
+00:03:01,197 --> 00:03:04,398
+The lid shares its batch with four different orders.
+
+58
+00:03:04,558 --> 00:03:08,293
+Necks run in a batch of 8, seals in a batch of 18.
+
+59
+00:03:08,293 --> 00:03:10,858
+The parts meet again at assembly.
+
+60
+00:03:11,185 --> 00:03:15,280
+Our factory has five stations for parts, one per family.
+
+61
+00:03:15,280 --> 00:03:19,365
+Two more handle engraving and final assembly with inspection.
+
+62
+00:03:19,525 --> 00:03:21,690
+Stations can work in parallel.
+
+63
+00:03:21,690 --> 00:03:24,532
+Each machine handles one batch at a time.
+
+64
+00:03:24,692 --> 00:03:28,047
+We sort batches by the lowest order number in each one.
+
+65
+00:03:28,047 --> 00:03:33,032
+That puts all four batches for order 001 first in line.
+
+66
+00:03:33,352 --> 00:03:36,647
+The body machine takes four minutes to set up for a new shape.
+
+67
+00:03:36,647 --> 00:03:38,698
+Each body takes two minutes.
+
+68
+00:03:38,858 --> 00:03:41,223
+For five bodies, we set up once.
+
+69
+00:03:41,223 --> 00:03:45,093
+Four minutes plus five times two gives us fourteen minutes.
+
+70
+00:03:45,418 --> 00:03:48,903
+Read the chart from left to right. Each row is a machine.
+
+71
+00:03:48,903 --> 00:03:52,498
+Orange shows setup time. Blue shows production.
+
+72
+00:03:52,658 --> 00:03:54,713
+All five machines start at eight.
+
+73
+00:03:54,713 --> 00:03:57,553
+Our lid is ready first, at 8:08.
+
+74
+00:03:58,158 --> 00:04:00,993
+Three minutes later, the necks and seals are ready.
+
+75
+00:04:00,993 --> 00:04:03,132
+Can we assemble the bottle yet?
+
+76
+00:04:03,292 --> 00:04:07,247
+Not yet. Each batch has to finish before any part moves on.
+
+77
+00:04:07,247 --> 00:04:09,565
+We get the body at 8:14.
+
+78
+00:04:09,725 --> 00:04:13,755
+The last part to arrive determines when the full kit is ready.
+
+79
+00:04:14,285 --> 00:04:17,790
+Now we engrave the customer's name on a standard body.
+
+80
+00:04:17,790 --> 00:04:21,865
+Delaying customization like this is called postponement.
+
+81
+00:04:22,025 --> 00:04:26,090
+Engraving takes one minute. Assembly and inspection take two.
+
+82
+00:04:26,090 --> 00:04:29,398
+At 8:17, the first bottle is ready.
+
+83
+00:04:29,718 --> 00:04:33,798
+What if all the parts are ready, but the assembly station is busy?
+
+84
+00:04:33,958 --> 00:04:36,743
+Order 018 waits two minutes.
+
+85
+00:04:36,743 --> 00:04:40,832
+Work can start once the parts and the station are both available.
+
+86
+00:04:41,152 --> 00:04:43,307
+We apply that rule to every order.
+
+87
+00:04:43,307 --> 00:04:47,598
+The first complete kit goes first. Order numbers break ties.
+
+88
+00:04:47,758 --> 00:04:51,653
+The body machine runs until 1:44 in the afternoon.
+
+89
+00:04:51,653 --> 00:04:54,132
+It sets the pace for the whole factory.
+
+90
+00:04:54,292 --> 00:04:56,697
+Order 090 finishes last.
+
+91
+00:04:56,697 --> 00:05:02,992
+After engraving, assembly and inspection, all 100 are done by 1:47.
+
+92
+00:05:03,318 --> 00:05:05,443
+How much time did batching save?
+
+93
+00:05:05,443 --> 00:05:09,265
+Let's use the same machines and process orders one by one.
+
+94
+00:05:09,425 --> 00:05:13,510
+Even then, consecutive parts of the same shape share a setup.
+
+95
+00:05:13,510 --> 00:05:17,032
+The last bottle comes off the line at 5:43.
+
+96
+00:05:17,192 --> 00:05:22,227
+In this simulation, batching saves 3 hours and 56 minutes overall.
+
+97
+00:05:22,227 --> 00:05:25,032
+But the first bottle takes 8 minutes longer.
+
+98
+00:05:25,192 --> 00:05:29,377
+For a rush order, try a smaller first batch and rerun the schedule.
+
+99
+00:05:29,377 --> 00:05:31,565
+Bigger isn't always better.
+
+100
+00:05:31,885 --> 00:05:34,910
+Here's the key. Group parts by what they share.
+
+101
+00:05:34,910 --> 00:05:38,820
+Schedule the machines. Then bring each order back together.

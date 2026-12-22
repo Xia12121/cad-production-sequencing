@@ -63,7 +63,7 @@ def _inputs(source: Path) -> list[Path]:
     return [by_name[name] for name in sorted(by_name)]
 
 
-def _measure(files: list[Path]) -> dict:
+def _measure(files: list[Path], *, evidence_only=False) -> dict:
     # Opaque names keep product labels out of the geometry algorithm. An isolated
     # process contains native parser crashes, but is not a sandbox for hostile CAD.
     with tempfile.TemporaryDirectory(prefix="step-analysis-") as tmp:
@@ -88,7 +88,7 @@ def _measure(files: list[Path]) -> dict:
             (folder / f"{i:03d}.step").write_bytes(data)
         try:
             result = subprocess.run(
-                [sys.executable, "-I", str(WORKER)],
+                [sys.executable, "-I", str(WORKER)] + (["--evidence-only"] if evidence_only else []),
                 cwd=root,
                 timeout=TIMEOUT,
                 check=False,

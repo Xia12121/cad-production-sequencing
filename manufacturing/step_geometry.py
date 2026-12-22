@@ -240,7 +240,19 @@ def roles(parts):
             p.role, p.reason = "lid", "upper_closure"
 
 
-def analyze(files):
+def placement(p, items):
+    """Assembly-relative evidence only. No product axis or functional classification required."""
+    origin = np.min([part.lo for part in items], axis=0)
+    levels = sorted({(round(z - p.lo[2], 4), round(r, 4)) for _, _, z, r, closed in p.circles if closed})
+    return {
+        "bbox_mm": np.round([p.lo - origin, p.hi - origin], 5).tolist(),
+        "surface_counts": dict(Counter(face.geomType() for face in p.solid.Faces())),
+        "horizontal_rings_z_r_mm": levels[:24],
+        "rings_truncated": len(levels) > 24,
+    }
+
+
+def analyze(files, *, evidence_only=False):
     """Run on a snapshot with opaque filenames. Return serializable measurements."""
     parts = []
     stats = Counter(candidates=0, solid_intersections=0, boolean_errors=0)
@@ -256,7 +268,11 @@ def analyze(files):
             items.append(piece)
         if not items:
             raise ValueError(f"No closed solids found in input {index + 1}")
-        roles(items)
+        if evidence_only:
+            for item in items:
+                item.placement = placement(item, items)
+        else:
+            roles(items)
         parts.extend(items)
 
     clusters = []
@@ -283,8 +299,7 @@ def analyze(files):
             source_reference=p.ref,
             group=p.group,
             representative=p.representative,
-            role=p.role,
-            reason=p.reason,
+            **(p.placement if evidence_only else dict(role=p.role, reason=p.reason)),
             residual=p.error,
             **p.features(),
         )
@@ -307,7 +322,7 @@ if __name__ == "__main__":
     # Native libraries sometimes write to stdout. The result uses a private file.
     try:
         files = sorted(Path("inputs").glob("*.step"))
-        result = analyze(files)
+        result = analyze(files, evidence_only="--evidence-only" in sys.argv)
         Path("measurement.json").write_text(json.dumps(result, allow_nan=False))
     except Exception as exc:
         Path("error.txt").write_text(f"{type(exc).__name__}: {str(exc)[:250]}")

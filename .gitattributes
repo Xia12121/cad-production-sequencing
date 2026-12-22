@@ -6,3 +6,5 @@
 demo.html linguist-generated=true
 web/assets/** linguist-vendored
 demo-data/** linguist-generated=true
+*.mp4 binary
+*.srt text eol=lf

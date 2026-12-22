@@ -5,10 +5,8 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import schema
 from .deepseek import DeepSeek
 from .memory import save
-from .session import Session, run_rules
 
 
 def entry():
@@ -16,11 +14,17 @@ def entry():
         prog="agent", description="Water bottle CAD family analysis, refinement and planning"
     )
     sub = parser.add_subparsers(dest="mode", required=True)
-    run = sub.add_parser("run", help="Inspect and plan editable bottles")
-    run.add_argument("manifest", type=Path)
+    run = sub.add_parser(
+        "run", help="Analyze a directory of existing CAD with DeepSeek (or run legacy JSON)"
+    )
+    run.add_argument("manifest", type=Path, metavar="CAD_DIR_OR_LEGACY_JSON")
+    run.add_argument("--facts", type=Path, help="Optional factory facts pinned to input CAD digests")
+    run.add_argument(
+        "--inspect-only", action="store_true", help="Extract local CAD evidence without an API call"
+    )
     run.add_argument("--policy", choices=["deepseek", "rules"], default="deepseek")
     run.add_argument("--model", choices=["deepseek-v4-pro", "deepseek-flash"])
-    run.add_argument("--max-rounds", type=int, default=12)
+    run.add_argument("--max-rounds", type=int, help="Request limit (directory 32, legacy 12)")
     scan = sub.add_parser("scan", help="Read-only geometry discovery from an anonymous STEP folder")
     scan.add_argument("folder", type=Path)
     for cmd in (scan, run):
@@ -35,10 +39,33 @@ def entry():
         summary = scan_folder(args.folder, out)
         print({k: summary[k] for k in ("products", "solids", "shapes", "shared_shapes")})
         return 0
+    legacy = args.manifest.is_file() and args.manifest.suffix.lower() == ".json"
+    if args.max_rounds is None:
+        args.max_rounds = 12 if legacy else 32
     if not 1 <= args.max_rounds <= 100:
         parser.error("--max-rounds must be between 1 and 100")
     if args.policy == "rules" and args.model:
         parser.error("--model is only used with DeepSeek")
+    if not legacy:
+        if args.policy != "deepseek":
+            parser.error("No rules fallback for discovery. Use --inspect-only for local observations.")
+        if args.inspect_only and args.model:
+            parser.error("No model is used in --inspect-only mode")
+        from .existing import run_directory
+
+        return run_directory(
+            args.manifest,
+            out,
+            model=args.model,
+            budget=args.max_rounds,
+            inspect_only=args.inspect_only,
+            facts=args.facts,
+        )
+    if args.facts or args.inspect_only:
+        parser.error("--facts and --inspect-only require an existing CAD directory")
+    from . import schema
+    from .session import Session, run_rules
+
     products, settings = schema.load(args.manifest)
     llm = DeepSeek(args.model) if args.policy == "deepseek" else None
     out.mkdir(parents=True)

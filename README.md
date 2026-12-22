@@ -1,5 +1,48 @@
 # Manufacturing Agent
 
+## 100 bottles. One factory.
+
+A hundred customers each order a different bottle. The designs are ready. Which parts can share a production run, and when will the last bottle leave the shop?
+
+[![Watch 100 bottles. One factory. An exploded view of the blue bottle from order 001.](media/bottles-cover.jpg)](https://raw.githubusercontent.com/Xia12121/cad-production-sequencing/main/media/100-bottles-en.mp4)
+
+**[Watch or download the English film · 5:41](https://raw.githubusercontent.com/Xia12121/cad-production-sequencing/main/media/100-bottles-en.mp4)** · [English subtitles](media/100-bottles-en.srt) · [Schedule and assumptions](docs/scheduling-100.md) · [Batched jobs](demo-data/cad100/batched.csv) · [Individual jobs](demo-data/cad100/individual.csv)
+
+The film has 13 chapters. Jump to **01:22** to compare seals, **03:45** to follow the first bottle, or **04:41** for the full machine schedule.
+
+Follow order 001 through the shop. Its body shares a batch with orders 026, 038, 042 and 098. Its lid shares a batch with four *different* orders. The lid arrives at 08:08. Why does engraving have to wait until 08:14?
+
+### What the agent found
+
+The software measured **432 solids** in [100 synthetic STEP files](examples/synthetic100) and condensed the observations into 15 groups. DeepSeek inferred five functional families from the geometry and assembly context. The software found 66 groups of repeated shapes, covering 409 parts. Another 23 parts appear once each. A groove just 0.5 mm deep is enough to separate two otherwise similar seals.
+
+The recorded run left nine items for engineering review and preserved every original design. See [how the agent uses CAD evidence](docs/discovery.md) and the [recorded part assignments](demo-data/cad100/parts.csv).
+
+### What the simulated factory added
+
+For this exercise we assume engineering approval and assign processing times to seven stations. A [separate scheduler](scripts/simulate_schedule.py) calculates start and finish times. In this simulation, batching saves **3 hours 56 minutes** overall but delays the first bottle by **8 minutes** because all five bodies in its batch have to finish together.
+
+| Same 100 orders, starting at 08:00 | Setups | First bottle | Last bottle |
+| --- | ---: | ---: | ---: |
+| Make parts in order number sequence | 402 | 08:09 | 17:43 |
+| Group matching parts into 89 batches | 89 | 08:17 | 13:47 |
+
+Reproduce both schedules offline from the recorded parts with Python 3.9 or later. The script uses only the standard library.
+
+```bash
+python3 scripts/simulate_schedule.py --out runs/cad100
+```
+
+To analyze the CAD files, follow the [installation steps](#run-the-agent) and run the local inspection below. The [discovery guide](docs/discovery.md) also covers the optional live DeepSeek analysis, data sent to the API and engineering review.
+
+```bash
+./agent run examples/synthetic100 --inspect-only
+```
+
+## Five-bottle repair demo
+
+The original offline replay follows a separate example with five named designs and 500 bottles. It uses a fixed template to demonstrate a repair decision.
+
 **[Download the offline demo](https://raw.githubusercontent.com/Xia12121/cad-production-sequencing/main/demo.zip)** · [中文指南](docs/guide.zh-CN.md) · [Five tool calls](demo-data/step-demo/trace.jsonl) · [Production sequence](demo-data/step-demo/sequence.csv)
 
 Five orders call for 100 bottles each. The travel bottle has a **62.7 mm** neck, but its lid and seal require **63 mm**. Can the agent fix the mismatch while preserving the customer's flip lid and powder coat? What happens if the customer explicitly locks the neck?
@@ -8,7 +51,7 @@ Unzip the download and open **`demo.html`** in a browser. Select bottle C, switc
 
 ![Exploded views of the five bottle assemblies, grouped into two body sizes](docs/bottle-step.jpg)
 
-## Who decides what?
+### Who decides what in the five-bottle replay?
 
 | Round | Recorded action | What the software controls |
 | --- | --- | --- |
@@ -20,7 +63,7 @@ Unzip the download and open **`demo.html`** in a browser. Select bottle C, switc
 
 Compare the [original C](examples/step/C-before.step), [interface close-up](docs/bottle-fit.jpg), [repair evidence](demo-data/step-demo/refinement.json) and [verified C](demo-data/step-demo/C-after.step). In the [locked case](demo-data/lock-check/), the code disables repair and DeepSeek requests review in round four. The batch receives no production plan.
 
-## What changed in the schedule?
+### What changed in the five-bottle schedule?
 
 | Strategy | Simulated setup time |
 | --- | ---: |

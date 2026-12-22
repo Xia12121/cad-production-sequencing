@@ -80,22 +80,24 @@ class NoRedirect(request.HTTPRedirectHandler):
 
 
 class DeepSeek:
-    def __init__(self, model=None):
+    def __init__(self, model=None, *, discovery=False):
         self.model = model or os.environ.get("DEEPSEEK_MODEL", MODEL)
         if self.model not in ("deepseek-v4-pro", "deepseek-flash"):
             raise ValueError("Unsupported DeepSeek model")
         self._key = os.getenv("DEEPSEEK_API_KEY", "").strip()
         if not self._key:
-            raise RuntimeError(
-                "DEEPSEEK_API_KEY is missing. Use a configured login shell or explicitly select --policy rules."
-            )
-        self.history = [
-            {"role": "system", "content": SYSTEM},
-            {
-                "role": "user",
-                "content": "Inspect this batch, resolve supported faults and plan it. Begin.",
-            },
-        ]
+            raise RuntimeError("DEEPSEEK_API_KEY is missing. Use a configured login shell.")
+        self.history = (
+            []
+            if discovery
+            else [
+                {"role": "system", "content": SYSTEM},
+                {
+                    "role": "user",
+                    "content": "Inspect this batch, resolve supported faults and plan it. Begin.",
+                },
+            ]
+        )
         self.http = request.build_opener(NoRedirect)
         self.calls = 0
         self.usage = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
@@ -110,6 +112,35 @@ class DeepSeek:
             "max_tokens": 1400,
             "thinking": {"type": "disabled"},
         }
+        return self._post(body)
+
+    def structured(self, messages):
+        """Independent bounded context for each discovery decision."""
+        result = self._post(
+            {
+                "model": self.model,
+                "messages": messages,
+                "stream": False,
+                "temperature": 0,
+                "max_tokens": 16384,
+                "response_format": {"type": "json_object"},
+                "thinking": {"type": "enabled"},
+            },
+            timeout=300,
+        )
+        self.calls += 1
+        for k in self.usage:
+            self.usage[k] += int((result.get("usage") or {}).get(k, 0))
+        try:
+            choice = result["choices"][0]
+            if choice.get("finish_reason") == "length":
+                raise ValueError("Model output truncated")
+            content = choice["message"]["content"]
+            return json.loads(content, object_pairs_hook=_unique_fields)
+        except (IndexError, KeyError, TypeError, ValueError):
+            raise ValueError("Invalid, duplicate-key or incomplete model JSON") from None
+
+    def _post(self, body, *, timeout=75):
         req = request.Request(
             ENDPOINT,
             data=json.dumps(body, ensure_ascii=False).encode(),
@@ -117,7 +148,7 @@ class DeepSeek:
         )
         for attempt in range(3):
             try:
-                with self.http.open(req, timeout=75) as res:
+                with self.http.open(req, timeout=timeout) as res:
                     return json.loads(res.read(2_000_000))
             except error.HTTPError as exc:
                 if exc.code not in (429, 500, 502, 503, 504) or attempt == 2:
@@ -179,3 +210,10 @@ class DeepSeek:
             if session.done:
                 return
         raise RuntimeError("DeepSeek round budget exhausted. Plan withheld.")
+
+
+def _unique_fields(items):
+    obj = dict(items)
+    if len(obj) != len(items):
+        raise ValueError("Repeated JSON key")
+    return obj
