@@ -6,8 +6,8 @@ from .discovery import UNRESOLVED, ask, keys, short_text
 from .memory import encode
 
 PLAN = """Review the discovered families across all orders. F ids are families, G codes are measured
-shapes, P ids are individual occurrences. Inspect similar peers for possible local refinement or
-standardization. Different geometry is not a fault. Only raise concrete evidence-based checks.
+shapes, P ids are individual occurrences. Compare peers for compatibility and flag features that need review.
+Different geometry is not a fault. Only raise concrete evidence-based checks.
 No invented limits or nominal sizes, material, process, costs, demand or approvals. Respect every lock.
 Identify potential shared stock or process steps, and propose a feasible high-level sequence that
 keeps order-specific operations late if feasible. Do not assume shared stock solely from a similar

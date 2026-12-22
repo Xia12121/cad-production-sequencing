@@ -67,10 +67,6 @@ Two seals in orders 001 and 002 (`P3` and `P8`) matched the same flat profile. T
 
 **The directory agent stops at recommendations.** The scheduler uses hypothetical machine availability, setup and cycle times, full-batch transfer and assembly rules to illustrate a schedule. A real release requires verified material, interface, tolerance, tooling and capacity data.
 
-### Run the controlled repair experiment
-
-The 100-order [body refinement experiment](scheduling-100.md#effect-of-local-refinement) uses the recorded family assignments and eight test assemblies with undersized shoulder rims. Run `./agent refine100 --out runs/refined` after setup. It measures, rebuilds and rechecks the edited bodies and recomputes the four schedules offline. The original STEP files and the nine discovery review items remain untouched.
-
 ## 5. Reproduce the schedules
 
 Run the [simulation](../scripts/simulate_schedule.py) from the repository root. It reads the [recorded part assignments](../demo-data/cad100/parts.csv) independently of any live run. A new CAD analysis produces an advisory report and does not change the replay input.
