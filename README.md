@@ -4,6 +4,10 @@ A large language model (LLM) can generate a custom product design for each custo
 
 Consider 100 customers who independently design water bottles and order one each. In the shop modeled here, setting up the body machine takes four minutes. Making a body takes two. Each unnecessary changeover consumes enough time to make two bodies. **Which components can the shop produce together while preserving all 100 designs?**
 
+https://github.com/user-attachments/assets/cb45f9c4-83b6-498d-82c2-6b71a6e82d40
+
+*From 100 CAD designs to a production schedule · 5 min 41 s · English captions, no narration*
+
 ## 1. Discovering component families from CAD
 
 We model this scenario with [100 synthetic STEP assemblies](examples/synthetic100) produced by a single generator. The agent receives the completed designs without a predefined list of families or nominal dimensions.
@@ -54,5 +58,3 @@ python3 scripts/simulate_schedule.py --out runs/cad100
 ```
 
 The [CAD analysis guide](docs/discovery.md) covers new designs and live DeepSeek runs. A separate [five-bottle study](docs/five-bottle-demo.md) demonstrates a local repair when the target dimension and permission to edit are known.
-
-The [case study video](https://raw.githubusercontent.com/Xia12121/cad-production-sequencing/main/media/100-bottles-en.mp4) follows the 100 designs from CAD analysis through final assembly. It includes English captions and has no audio track.
