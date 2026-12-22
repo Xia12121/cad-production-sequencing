@@ -54,9 +54,9 @@ python3 -m unittest tests.test_schedule_100 -v
 
 The script writes `batched.csv` and `individual.csv`. Filter by `station` to read a machine queue. Search `orders` for an ID to trace a bottle. During fabrication, IDs in `orders` and `parts` correspond by position. Each file includes 100 engraving jobs and 100 assembly jobs in addition to fabrication.
 
-## Interactive simulator
+## Offline simulator
 
-[Launch the online demo](https://xia12121.github.io/cad-production-sequencing/) or [download the simulator](https://raw.githubusercontent.com/Xia12121/cad-production-sequencing/main/100-bottles-demo.zip), unzip it and open `index.html`. It works offline. To use the video offline, download the [captioned MP4](https://raw.githubusercontent.com/Xia12121/cad-production-sequencing/main/media/100-bottles-en.mp4) separately.
+[Download the offline simulator](https://raw.githubusercontent.com/Xia12121/cad-production-sequencing/main/100-bottles-demo.zip), unzip it and open `index.html`. For the video, download the [captioned MP4](https://raw.githubusercontent.com/Xia12121/cad-production-sequencing/main/media/100-bottles-en.mp4) separately.
 
 The browser replays the recorded assignment of actual part IDs to orders, roles and matching geometry. For these rotationally symmetric examples, [profiles.json](../demo-data/cad100/profiles.json) records each solid’s radius and height coordinates in millimeters, measured from the STEP assembly. The viewer revolves these profiles to draw the model. Colors and exploded-view distances illustrate the parts. Other shapes would require different rendering.
 

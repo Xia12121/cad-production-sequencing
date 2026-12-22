@@ -4,8 +4,6 @@ A large language model (LLM) can generate a custom product design for each custo
 
 Consider 100 customers who independently design water bottles and order one each. In the shop modeled here, setting up the body machine takes four minutes. Making a body takes two. Each unnecessary changeover consumes enough time to make two bodies. **Which components can the shop produce together while preserving all 100 designs?**
 
-[Order 001](https://xia12121.github.io/cad-production-sequencing/?order=001) illustrates why the answer depends on the operation. It shares its body with order 026 and its lid with order 003. Grouping whole bottles by body design misses the shared lid. Grouping them by lid design misses the shared body. We therefore group components separately for each operation and retain each part’s order number for assembly.
-
 ## 1. Discovering component families from CAD
 
 We model this scenario with [100 synthetic STEP assemblies](examples/synthetic100) produced by a single generator. The agent receives the completed designs without a predefined list of families or nominal dimensions.
@@ -49,8 +47,6 @@ The result depends on the repeated geometry in this synthetic dataset and the [a
 
 ## Reproducing the case study
 
-Open the interactive demo in [English](https://xia12121.github.io/cad-production-sequencing/) or [中文](https://xia12121.github.io/cad-production-sequencing/?lang=zh). Select the body and lid of order 001 to compare their production groups, then trace both parts through the schedule. The [silent video with English captions](https://xia12121.github.io/cad-production-sequencing/?film=1) follows the full example.
-
 To regenerate both schedules from the recorded assignments, run this command from the repository root with Python 3.9 or later. No API key is required.
 
 ```bash
@@ -58,3 +54,5 @@ python3 scripts/simulate_schedule.py --out runs/cad100
 ```
 
 The [CAD analysis guide](docs/discovery.md) covers new designs and live DeepSeek runs. A separate [five-bottle study](docs/five-bottle-demo.md) demonstrates a local repair when the target dimension and permission to edit are known.
+
+The [case study video](https://raw.githubusercontent.com/Xia12121/cad-production-sequencing/main/media/100-bottles-en.mp4) follows the 100 designs from CAD analysis through final assembly. It includes English captions and has no audio track.
