@@ -1,6 +1,6 @@
 # How 100 bottle designs reach the assembly bench
 
-At 08:00, all 100 orders are ready to start. Each customer wants one bottle. In the simulated shop, batching finishes the last bottle **3 hours 56 minutes earlier**. The first customer waits **8 minutes longer**.
+At 08:00, all 100 orders are ready to start. Each customer wants one bottle. In the simulated shop, batching finishes the last bottle **3 hours 56 minutes earlier**.
 
 | Dispatch policy | Fabrication tasks | Machine setups | First bottle | Last bottle | Elapsed time |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -39,7 +39,7 @@ Each row represents one machine. Different machines can work in parallel. Each m
 - **O018.** Engraving ends at 09:21. O065 occupies the assembly bench until 09:23, so O018 finishes at 09:25.
 - **O090.** The last body leaves its machine at 13:44. Engraving and assembly finish at 13:47. The body station sets the pace in this run.
 
-The comparison holds equipment, unit times and order quantities constant. A rush order could justify a smaller first batch. Its effect on the full schedule would need another simulation.
+The comparison holds equipment, unit times and order quantities constant.
 
 ## Reproduce the comparison
 

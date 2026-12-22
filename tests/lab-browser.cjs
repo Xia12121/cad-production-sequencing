@@ -9,7 +9,7 @@ const path = require('node:path');
 const {pathToFileURL} = require('node:url');
 const {chromium} = require('playwright-core');
 const root = path.join(__dirname, '..');
-const filmTitle = 'An Agent for Component Family Identification and Production Planning';
+const filmTitle = 'Agent-Based Production Planning for Customized CAD Assemblies';
 
 test('Interactive factory works offline on desktop, tablet and phone', async () => {
   const browser = await chromium.launch({
@@ -81,6 +81,16 @@ test('Interactive factory works offline on desktop, tablet and phone', async () 
     await click('reset');
     assert.equal(await text('.bigtime'), '13:47');
 
+    // Repeat the setup-time sensitivity check from the case study.
+    await click('settings');
+    await slide('setupScale', 0.5);
+    await click('apply');
+    assert.equal(await text('.bigtime'), '12:35');
+    await click('individual');
+    assert.equal(await text('.bigtime'), '14:33');
+    await click('reset');
+    assert.equal(await text('.bigtime'), '13:47');
+
     await click('guide');
     assert.match(await text('#modal'), /agent inferred five component families/);
     await click('example');
@@ -102,7 +112,8 @@ test('Interactive factory works offline on desktop, tablet and phone', async () 
     assert.equal(await text('#done'), '100 / 100 done');
     await click('film');
     assert.equal(await text('#modal h2'), filmTitle);
-    assert.match(await text('#modal'), /5:25 · English captions only/);
+    assert.match(await text('#modal'), /3:14 · English captions only/);
+    assert.match(await text('#modal'), /Download the film separately/);
     await checkWidth(360);
     await click('close');
 
@@ -110,7 +121,11 @@ test('Interactive factory works offline on desktop, tablet and phone', async () 
     await click('language');
     assert.equal(await page.locator('html').getAttribute('lang'), 'zh-CN');
     assert.match(await text('#detail'), /订单/);
+    await click('film');
+    assert.equal(await text('#modal h2'), '基于智能体的定制 CAD 装配体生产规划');
+    assert.match(await text('#modal'), /3 分 14 秒 · 英文字幕，无音轨/);
     await checkWidth(390);
+    await click('close');
     await click('guide');
     await checkWidth(390);
     await click('lesson');
@@ -160,15 +175,15 @@ test('The chapter selector and video seek bar do not change machine times', asyn
     }
     const duration = await page.locator('video').evaluate(v => v.duration);
     assert.equal(Number(await page.locator('#seek').getAttribute('max')), duration);
-    assert.equal(await page.locator('#chapter option').count(), 17);
+    assert.equal(await page.locator('#chapter option').count(), 11);
     await page.locator('video').evaluate(v => v.pause());
-    for (const [index, seconds] of [[3, 49], [11, 206], [16, 304]]) {
+    for (const [index, seconds] of [[3, 42], [8, 131], [10, 173]]) {
       await page.selectOption('#chapter', String(index));
       await page.waitForFunction(t => Math.abs(document.querySelector('video').currentTime - t) < .01, seconds);
     }
     await page.locator('#seek').fill('106.3');
-    await page.waitForFunction(() => document.querySelector('#chapter').value === '5');
-    assert.match(await page.locator('#chapter option:checked').textContent(), /Geometric equivalence/);
+    await page.waitForFunction(() => document.querySelector('#chapter').value === '6');
+    assert.match(await page.locator('#chapter option:checked').textContent(), /Forming production batches/);
     await page.keyboard.press('Escape');
     await page.waitForSelector('#modal', {state: 'hidden'});
     assert.equal(await page.locator('.bigtime').innerText(), '13:47');

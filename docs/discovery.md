@@ -2,11 +2,9 @@
 
 Start with [100 synthetic water bottle designs](../examples/synthetic100). Each file represents one order for one bottle. The [fixture generator](../scripts/build_discovery_fixture.py) shuffles the filenames, solid order and placement. It runs separately from discovery. All designs come from the same generator, so this experiment cannot establish accuracy on independent customer designs.
 
-The five steps below follow the video. For the offline scheduling comparison alone, clone the repository and [go to Step 5](#5-reproduce-the-schedules). That comparison needs only Python 3.9 or later.
+To reproduce the recorded schedules without a live analysis, clone the repository and [go to Step 5](#5-reproduce-the-schedules). That comparison needs only Python 3.9 or later.
 
 ## 1. Set up the project
-
-*03:47 in the video*
 
 Use Git and a Bash terminal. Clone the project and enter the directory that contains the `agent` launcher.
 
@@ -23,8 +21,6 @@ For CAD inspection, install uv or Python 3.12 with venv support. Run this comman
 
 ## 2. Inspect the CAD files
 
-*04:01 in the video*
-
 Start with the sample directory. For your own designs, substitute the folder containing your [CAD exports](#use-your-own-designs). This command runs locally and requires no API key.
 
 ```bash
@@ -39,11 +35,9 @@ Look for `inspected` in `runs/inspection/status.json`. The supplied files yield 
 
 ## 3. Run the agent
 
-*04:22 in the video*
-
 Review [what leaves your machine](#use-your-own-designs) before running live analysis. If you have verified specifications, append `--facts facts.json` to the inspection and analysis commands.
 
-Live requests incur API charges. Configure `DEEPSEEK_API_KEY` in your shell before running. The agent writes its labels, recommendations and HTML report in Chinese. The video translates selected fields into English. The second command checks the saved results locally.
+Live requests incur API charges. Configure `DEEPSEEK_API_KEY` in your shell before running. The agent writes its labels, recommendations and HTML report in Chinese. The second command checks the saved results locally.
 
 ```bash
 ./agent run examples/synthetic100 --out runs/discovery
@@ -53,8 +47,6 @@ Live requests incur API charges. Configure `DEEPSEEK_API_KEY` in your shell befo
 The agent infers functional families from the observations. It can mark uncertain cases for review. The code checks that each observation appears exactly once, rejects unknown IDs and maps the decisions back to individual parts. The agent then compares members across orders and proposes local checks, shared operations and a high-level sequence. The software checks references and computes counts. Directory mode has no fallback to the five-bottle rules.
 
 ## 4. Review the recommendations
-
-*04:43 in the video*
 
 Open `runs/discovery/report.html` and filter by order. Follow the part IDs through `bom.csv`, `batches.csv` and `reviews.json`. See `sequence.json` for suggested stages and `plan.json` for the full record. The checker verifies source digests, group membership, cross-order links and quantities. Engineering approval is a separate step.
 
@@ -71,13 +63,11 @@ Two seals in orders 001 and 002 (`P3` and `P8`) matched the same flat profile. T
 | 66 | Repeated geometry groups spanning 409 parts. The inferred function, geometry ID and supplied attributes agree within each group. |
 | 2 | Additional process suggestions for cutting seals and sleeves. These reuse parts already counted. |
 | 9 | Review items. The original CAD files remain unchanged. |
-| 89 | Fabrication jobs in the film's separate simulation, assuming the 66 groups pass engineering review and the remaining 23 parts run individually. |
+| 89 | Fabrication jobs in the scheduling simulation, assuming the 66 groups pass engineering review and the remaining 23 parts run individually. |
 
-**The directory agent stops at recommendations.** The film adds hypothetical machine availability, setup and cycle times, full-batch transfer and assembly rules to illustrate a schedule. A real release requires verified material, interface, tolerance, tooling and capacity data.
+**The directory agent stops at recommendations.** The scheduler uses hypothetical machine availability, setup and cycle times, full-batch transfer and assembly rules to illustrate a schedule. A real release requires verified material, interface, tolerance, tooling and capacity data.
 
 ## 5. Reproduce the schedules
-
-*05:04 in the video*
 
 Run the [simulation](../scripts/simulate_schedule.py) from the repository root. It reads the [recorded part assignments](../demo-data/cad100/parts.csv) independently of any live run. A new CAD analysis produces an advisory report and does not change the replay input.
 

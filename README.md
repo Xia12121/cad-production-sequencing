@@ -1,60 +1,99 @@
-# Production Planning for LLM-Generated CAD Variants
+# Agent-Based Production Planning for Customized CAD Assemblies
 
-A large language model (LLM) can generate a custom product design for each customer. A small manufacturer must turn all those designs into a production plan for the same limited set of machines. Each CAD file describes one product. Only by comparing designs can the shop identify operations that several orders could share.
+A language model can generate a different product for every customer. A small manufacturer still has to make all those products on the same machines. When a change of tooling takes longer than machining a part, processing each design in isolation can consume much of the available capacity.
 
-Consider 100 customers who independently design water bottles and order one each. In the shop modeled here, setting up the body machine takes four minutes. Making a body takes two. Each unnecessary changeover consumes enough time to make two bodies. **Which components can the shop produce together while preserving all 100 designs?**
+**Which operations can several orders share while preserving each customer's design?** We study this question with 100 existing water bottle assemblies, one per order. The agent identifies recurring component functions and proposes shared work. The software verifies which solids actually match. A scheduling simulation then measures how these decisions affect the time needed to complete all 100 orders.
 
-https://github.com/user-attachments/assets/a3ee8e6d-03f1-490f-8bcb-bed3d6fad128
+https://github.com/user-attachments/assets/9fe52d59-77d8-4c68-aaa0-e8d5cc24aa22
 
-*An Agent for Component Family Identification and Production Planning* (5 min 25 s, English captions). The [five-step walkthrough](docs/discovery.md) begins at 03:47.
+*Algorithm overview · 3 min 14 s · English captions* &nbsp; [Download video](https://raw.githubusercontent.com/Xia12121/cad-production-sequencing/main/media/100-bottles-en.mp4) · [Subtitles](media/100-bottles-en.srt) · [Run the demo](#run-the-demo)
 
-## 1. Discovering component families from CAD
+## How the method works
 
-We model this scenario with [100 synthetic STEP assemblies](examples/synthetic100) produced by a single generator. The agent receives the completed designs without a predefined list of families or nominal dimensions.
+### 1. Infer component families from the assemblies
 
-The [CAD analysis software](docs/discovery.md) measures 432 solids and groups them into 15 structural patterns based on geometry, proportions and position within each assembly. Position helps distinguish similar shapes. A thin ring beneath a lid suggests a seal, while a wide ring around the body suggests a sleeve.
+The input is a set of completed CAD assemblies. The [inspection code](manufacturing/step_geometry.py) extracts the solids in each STEP file and retains the order ID of every part. It records surface types, proportions, circular edges and position within the assembly. Parts with similar observations share a structural description.
 
-The agent interprets these observations and infers each group’s likely function. In the recorded run, it identified five component families. Bodies, necks, seals and lids appeared in all 100 orders. Sleeves appeared in 32.
+The agent infers a function from each description. A thin ring between a cap and a neck suggests a seal. A ring around the lower body suggests a sleeve. The agent can assign several different profiles to the same function or flag an uncertain assignment for review. It receives no fixed catalog of component families or nominal sizes.
 
-## 2. Geometric compatibility within a component family
+We measure **family commonality** as the fraction of distinct orders containing at least one member of the family. In the [recorded analysis](demo-data/cad100/parts.csv), 432 solids yielded 15 structural patterns and five inferred families. Every order contained a body, neck, seal and lid. The sleeve family covered 32% of orders.
 
-A family tells us which parts perform the same function. To decide which can share a setup, we need to examine their geometry. The seals in orders 001, 002 and 015 all have a 48 mm outer diameter, a 44 mm bore and a thickness of 2 mm. The first two are flat. The third has a groove 0.5 mm deep. Comparing only the three overall dimensions would miss that feature.
+### 2. Determine which parts can share a batch
 
-The [geometry check](manufacturing/step_geometry.py) aligns candidate solids and compares their overlapping volume. The software proposes a batch of identical parts only when their inferred function, geometry and supplied engineering attributes agree. The [recorded analysis](demo-data/cad100/parts.csv) groups 18 flat seals separately from seven grooved seals.
+Commonality measures how often a function recurs. To manufacture parts together, the shop also needs evidence that their shapes and process requirements agree.
 
-The same comparison guides design refinement. An engineer can check the groove against the mating surface and the customer’s requirements. If the specification calls for a flat seal, the engineer can revise just that component and recheck the fit. An intentional groove remains a distinct design. The analysis flagged nine items for review and left every CAD file unchanged.
+The geometry check screens candidates by height, volume, surface area and principal moments. It aligns surviving candidates by translation and rotation about the vertical axis, then computes the volume of their intersection. A match requires the combined volume outside the intersection, divided by the larger solid's volume, to be at most $10^{-6}$. This threshold controls numerical error in the CAD comparison. Manufacturing tolerances require a separate engineering check.
 
-## 3. From shared components to a machine schedule
+This distinction matters for seals. Two profiles share a 48 mm outer diameter, a 44 mm bore and a 2 mm thickness. A groove only 0.5 mm deep changes the volume enough to separate them at the screening stage. The agent flags this pair for review against the mating surface. An engineer decides whether to retain the groove or revise the seal locally. The recorded run produced nine review items and left the CAD files unchanged.
 
-Across all five families, 409 parts fell into 66 groups of repeated geometry. The other 23 parts each required a separate job. The simulation assumes an engineer has verified materials, tolerances, interfaces and tooling for the proposed groups. This gives **89 fabrication jobs for 432 parts**.
+The [batching code](manufacturing/discovery_plan.py) groups parts across orders when their **inferred function, verified geometry and supplied specifications** agree. Before release, an engineer must verify the material, tolerances, interfaces and tooling. The simulation assumes approval of 66 groups covering 409 parts. The remaining 23 parts run individually, giving **89 fabrication jobs**. Two additional suggestions for shared processes cover parts already assigned to jobs, so they add no jobs to the simulation.
 
-The agent recommends shared operations and a sequence. A separate [scheduler](scripts/simulate_schedule.py) assigns start and finish times. Five fabrication stations run in parallel, one per family. The lowest order number in each batch sets its place in the queue. Each station releases the entire batch once processing is complete.
+### 3. Schedule fabrication and assembly
 
-For example, orders 001, 026, 038, 042 and 098 share one body design. The body machine starts at 08:00. After four minutes of setup and ten minutes of processing, it releases all five bodies at 08:14. Each body then rejoins the parts for its own order.
+The agent recommends shared operations and their sequence. A separate [scheduler](scripts/simulate_schedule.py) computes start and finish times under explicit [shop assumptions](docs/scheduling-100.md).
 
-Orders enter the engraving queue as soon as all their parts are ready, then proceed to assembly and inspection. These two stations handle one bottle at a time. Postponing engraving until this stage keeps the five bodies interchangeable during fabrication.
+- **Fabrication.** Five stations work in parallel, one per family. Each station processes one job at a time, in ascending order of the lowest order ID in each job. A setup is required for the first job and whenever geometry changes. Job duration equals setup time plus quantity times unit processing time.
+- **Order release.** A batch releases all of its parts together. Each part retains its order ID. An order becomes ready at the latest finish time among its required parts.
+- **Customization and assembly.** Engraving is deferred until the full set of parts is ready. Orders enter engraving by readiness time, with ties broken by order ID. Engraving and assembly each start when both the order and the station are available.
 
-## 4. Effect of batching on total production time
+## Results for 100 synthetic orders
 
-Both simulations start at 08:00 with the same machines, orders and processing times. Each fabrication station requires a setup for its first job and whenever the part geometry changes.
+Both simulations start at 08:00 with identical machines, quantities and processing times.
 
-| Production policy | Fabrication jobs | Machine setups | Time to finish all 100 orders |
-| --- | ---: | ---: | ---: |
-| [One part at a time, by order number](demo-data/cad100/individual.csv) | 432 | 402 | 9 h 43 min |
-| [Matching parts in batches](demo-data/cad100/batched.csv) | 89 | 89 | 5 h 47 min |
+| Policy | Fabrication jobs | Machine setups | All orders complete | Elapsed time |
+| --- | ---: | ---: | ---: | ---: |
+| [One by one](demo-data/cad100/individual.csv) | 432 | 402 | 17:43 | 9 h 43 min |
+| [Batch parts](demo-data/cad100/batched.csv) | 89 | 89 | 13:47 | 5 h 47 min |
 
-Because fabrication runs in parallel, the station that finishes last determines when the final set of parts is ready. In both schedules this is the body machine. It spends 200 minutes making 100 bodies, and the last bottle requires three more minutes for engraving and assembly.
+The body station finishes last in both schedules. It spends 200 minutes making the same 100 bodies. Batching reduces its setup count from 95 to 36. At four minutes per setup, **59 fewer setups save 236 minutes**. Other stations operate in parallel, so adding up their savings would overstate the effect on total production time.
 
-Batching reduces the number of setups on the body machine from 95 to 36. The 59 avoided setups save **236 minutes** at four minutes each. This accounts for the full difference between the two schedules.
+The [100 STEP files](examples/synthetic100) come from one generator. The result illustrates how repeated geometry affects a simulated shop. Estimating savings for a real factory requires independent designs, verified specifications and measured machine times.
 
-The result depends on the repeated geometry in this synthetic dataset and the [assumed machine times](docs/scheduling-100.md). Estimating savings for a real shop would require independently designed assemblies, verified process specifications and measured cycle times.
+## Run the demo
 
-## Reproducing the case study
+**[Download the offline demo (.zip)](https://raw.githubusercontent.com/Xia12121/cad-production-sequencing/main/100-bottles-demo.zip)**
 
-To regenerate both schedules from the recorded assignments, run this command from the repository root with Python 3.9 or later. No API key is required.
+Unzip the archive and open `index.html` in a desktop browser. The page includes the recorded component assignments and recalculates the schedule locally. It requires no installation, account or API key.
+
+### Inspect a batch and follow an order
+
+1. Select **How it works → Compare two seals**. The flat seal `P3` belongs to batch `B003` with 18 pieces. The cross sections show why the grooved seal needs a different batch.
+2. Select **Inspect P65**. The model switches to Order 015. In **Order breakdown**, the **Seal** row shows seven pieces in `B042`. Choose **Why this batch?** to see the orders that share it.
+3. Close the comparison and choose **Order 003** above the model. Select **Sleeve** to highlight its fabrication job, then **Trace Order 003** below the timeline.
+4. Move the slider from **08:33:30** to **08:34**. The status changes from **4/5 parts ready** to **Engraving** as the body arrives. At **08:35** it reads **Assembling**, then **Complete** at **08:37**.
+
+### Test the effect of setup time
+
+1. Under **Production strategy**, select **Reset**. Switch between **One by one** and **Batch parts**. Read **All orders complete** and **Setups** and compare them with the table above.
+2. Open **Machine times**. Change only **Setup time multiplier** to **0.5×**, then select **Apply & recalculate**. The comparison should show **14:33** for individual production and **12:35** for batching.
+3. The difference falls from 236 to **118 minutes**. The same 59 body setups are avoided, each now worth two minutes. Select **Reset** to restore the original times.
+4. Select **One by one** and choose **Export CSV**. Repeat with **Batch parts**. Filter `station` to `Body` and sum `setup_min`. At the default settings the totals are **380 minutes** individually and **144 minutes** in batches.
+
+## Reproduce the schedules in Python
+
+Use a full checkout for the commands below. The offline ZIP contains only the interactive page. The schedule replay requires Git and Python 3.9 or later.
 
 ```bash
+git clone https://github.com/Xia12121/cad-production-sequencing.git
+cd cad-production-sequencing
 python3 scripts/simulate_schedule.py --out runs/cad100
 ```
 
-The [CAD analysis guide](docs/discovery.md) covers new designs and live agent runs. A separate [five-bottle study](docs/five-bottle-demo.md) demonstrates a local repair when the target dimension and permission to edit are known.
+Open `runs/cad100/individual.csv` and `runs/cad100/batched.csv`. Each row describes one machine task. The `orders` and `parts` columns preserve the mapping back to the original assemblies. To verify both schedules, run `python3 -m unittest tests.test_schedule_100 -v`.
+
+## Analyze your own CAD assemblies
+
+Use Bash with uv or Python 3.12 and venv support. Place one upright, multi-solid STEP file per order in `my-cad/`. From the repository root, run the following commands for a local inspection.
+
+```bash
+./scripts/setup.sh
+./agent run my-cad --inspect-only --out runs/inspection
+```
+
+Check `runs/inspection/evidence.json` for part measurements and `observations.json` for structural patterns. For a live agent run, first review the [data sent to the model](docs/discovery.md#use-your-own-designs) and [configure API access](docs/discovery.md#3-run-the-agent). Live analysis incurs API charges.
+
+```bash
+./agent run my-cad --out runs/discovery
+```
+
+Open `runs/discovery/report.html` to review the proposed families, batches and sequence. A new analysis produces recommendations for your designs. Both schedule replays use the recorded 100-order dataset.

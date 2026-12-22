@@ -929,31 +929,26 @@ function settings(){
 function video(){
  const path='media/100-bottles-en.mp4',url='https://raw.githubusercontent.com/Xia12121/cad-production-sequencing/main/'+path;
  const chapters=[
-   [0,'Introduction','研究问题'],
-   [7,'Production planning for customized products','定制产品的生产计划'],
-   [28,'CAD decomposition','CAD 分解'],
-   [49,'Functional family identification','功能家族识别'],
-   [70,'Family commonality','家族共性度'],
-   [84,'Geometric equivalence','几何等价性'],
-   [108,'Component refinement','零件改进'],
-   [129,'Batch eligibility','合批判据'],
-   [150,'Fabrication jobs','生产任务'],
-   [164,'Machine sequencing','工位排序'],
-   [185,'Order release and assembly','订单放行与装配'],
-   [206,'Simulation results','模拟结果'],
-   [227,'Step 1. Set up the project','第 1 步　准备项目'],
-   [241,'Step 2. Inspect the CAD files','第 2 步　检查 CAD'],
-   [262,'Step 3. Run the agent','第 3 步　运行 Agent'],
-   [283,'Step 4. Review the recommendations','第 4 步　核查建议'],
-   [304,'Step 5. Reproduce the schedules','第 5 步　复现排产']
+   [0,'Agent-based production planning','智能体辅助生产计划'],
+   [6,'Decomposing CAD assemblies','CAD 装配体分解'],
+   [24,'Inferring component families','推断零件家族'],
+   [42,'Measuring commonality','度量家族共性'],
+   [54,'Verifying solid geometry','核验实体几何'],
+   [75,'Reviewing local design features','局部特征复核'],
+   [89,'Forming production batches','形成生产批次'],
+   [110,'Sequencing machine setups','工序排序与换型'],
+   [131,'Scheduling parallel operations','并行工位排产'],
+   [152,'Synchronizing final assembly','齐套与最终装配'],
+   [173,'Explaining the simulated makespan','仿真总工期分析']
  ];
  const options=chapters.map(([t,en,cn],i)=>'<option value="'+i+'">'+String(i+1).padStart(2,'0')+' · '+say(en,cn)+'</option>').join('');
  const player='<div id="screen"><video autoplay muted playsinline preload="metadata" poster="media/bottles-cover.jpg" src="'+path+'"></video>'+
- '<div class="filmbar"><button id="videoToggle"></button><span id="runtime">0:00</span><input type="range" min="0" max="325" step="0.1" value="0" id="seek" aria-label="'+say('Seek','视频进度')+'"><span id="filmDuration">5:25</span>'+
+ '<div class="filmbar"><button id="videoToggle"></button><span id="runtime">0:00</span><input type="range" min="0" max="194" step="0.1" value="0" id="seek" aria-label="'+say('Seek','视频进度')+'"><span id="filmDuration">3:14</span>'+
  '<button id="full" aria-label="'+say('Full screen','全屏')+'"><svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="2" fill="none"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></div></div>'+
  '<select id="chapter" aria-label="'+say('Chapter','章节')+'">'+options+'</select>';
- showModal('An Agent for Component Family Identification and Production Planning',(offline?'':player)+
- '<p>'+say('5:25 · English captions only.','5 分 25 秒 · 英文字幕，无音轨。')+(offline?say(' The standalone simulator works offline. Download the film separately from GitHub.','模拟器可以离线使用，视频可从 GitHub 单独下载。'):'')+'</p><a class="btn" href="'+url+'" target="_blank" rel="noopener">'+ico('download')+say('Download MP4','下载视频')+'</a>','film');
+ showModal(say('Agent-Based Production Planning for Customized CAD Assemblies','基于智能体的定制 CAD 装配体生产规划'),(offline?'':player)+
+ '<p>'+say('3:14 · English captions only. From component families to a simulated schedule.','3 分 14 秒 · 英文字幕，无音轨。解析零件家族识别、合批与并行排产算法。')+
+ (offline?say(' The offline package contains the simulator. Download the film separately from GitHub.','离线包包含模拟器，视频可从 GitHub 单独下载。'):'')+'</p><a class="btn" href="'+url+'" target="_blank" rel="noopener">'+ico('download')+say('Download MP4','下载视频')+'</a>','film');
  if(offline)return;
  const v=$('screen').querySelector('video'),sw=$('videoToggle'),chap=$('chapter'),seek=$('seek'),time=$('runtime'),full=$('full'),total=$('filmDuration');
  const stamp=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');

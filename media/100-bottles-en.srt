@@ -1,208 +1,129 @@
 1
-00:00:00,000 --> 00:00:07,000
-An Agent for Component Family Identification and Production Planning
+00:00:00,000 --> 00:00:06,000
+Agent-Based Production Planning for Customized CAD Assemblies
 
 2
-00:00:07,000 --> 00:00:14,000
-A language model can design each product independently.
-The factory must plan all orders together.
+00:00:06,000 --> 00:00:12,000
+A shop receives 100 custom bottle designs. Which parts
+can it make together while preserving each design?
 
 3
-00:00:14,000 --> 00:00:21,000
-Changing the machine setup takes time. Repeating the same setup wastes capacity.
+00:00:12,000 --> 00:00:18,000
+The agent starts with finished CAD assemblies. It extracts each solid and keeps its order ID.
 
 4
-00:00:21,000 --> 00:00:28,000
-Which parts can the agent group without changing the designs?
+00:00:18,000 --> 00:00:24,000
+Each solid has a shape and a location. Both provide evidence of its function.
 
 5
-00:00:28,000 --> 00:00:35,000
-The agent starts with one finished CAD assembly per order.
+00:00:24,000 --> 00:00:30,000
+The software groups 432 solids by surface type, proportions and relative position.
 
 6
-00:00:35,000 --> 00:00:42,000
-It separates each assembly into solids and records
-where each solid sits relative to its neighbors.
+00:00:30,000 --> 00:00:36,000
+The agent infers a function for each pattern. A thin ring under a lid suggests a seal.
 
 7
-00:00:42,000 --> 00:00:49,000
-The agent links every solid to its order so the shop can reassemble each product correctly.
+00:00:36,000 --> 00:00:42,000
+Patterns with the same function form a family.
+The agent receives no preset family names or sizes.
 
 8
-00:00:49,000 --> 00:00:56,000
-The agent groups similar solids by their surface
-types, proportions and position in the assembly.
+00:00:42,000 --> 00:00:48,000
+Commonality measures the fraction of orders that use a family. Each order counts once.
 
 9
-00:00:56,000 --> 00:01:03,000
-The agent infers each pattern’s function. Patterns that serve the same function form a family.
+00:00:48,000 --> 00:00:54,000
+Every order needs a seal. Whether those seals can share a batch depends on their geometry.
 
 10
-00:01:03,000 --> 00:01:10,000
-The agent discovers the families without preset names
-or sizes. It flags uncertain assignments for review.
+00:00:54,000 --> 00:01:01,000
+The software screens for differences in height, volume, surface area and principal moments.
 
 11
-00:01:10,000 --> 00:01:17,000
-Commonality measures the fraction of orders that use a component family.
+00:01:01,000 --> 00:01:08,000
+For each remaining candidate, the geometry check aligns it
+with a reference by translation and rotation about the vertical axis.
 
 12
-00:01:17,000 --> 00:01:24,000
-Every order needs a seal. Which of those seals have the same geometry?
+00:01:08,000 --> 00:01:15,000
+The test allows a relative error of one part per million. This accounts for numerical rounding.
 
 13
-00:01:24,000 --> 00:01:32,000
-The agent first compares measurements that stay
-the same when a part moves or turns about its vertical axis.
+00:01:15,000 --> 00:01:22,000
+A groove changes the volume even when both diameters
+and the thickness agree. The volume test separates these seals.
 
 14
-00:01:32,000 --> 00:01:40,000
-For each candidate that passes, the agent aligns it
-with a reference and measures the volume they share.
+00:01:22,000 --> 00:01:29,000
+The agent flags local differences. An engineer checks
+the mating surface before deciding whether to revise the seal.
 
 15
-00:01:40,000 --> 00:01:48,000
-The agent accepts a geometric match when the relative error is at most one part per million.
+00:01:29,000 --> 00:01:36,000
+The agent proposes a batch when function, geometry and all supplied specifications agree.
 
 16
-00:01:48,000 --> 00:01:55,000
-Within a family, the agent flags parts with similar dimensions but different internal features.
+00:01:36,000 --> 00:01:43,000
+Missing specifications require review. The simulation assumes
+approval of materials, tolerances, interfaces and tooling.
 
 17
-00:01:55,000 --> 00:02:02,000
-The groove removes material from the sealing surface.
-The two profiles need separate geometry groups.
+00:01:43,000 --> 00:01:50,000
+The 409 parts with matches form 66 batches. The other 23 run individually, giving 89 jobs.
 
 18
-00:02:02,000 --> 00:02:09,000
-An engineer checks the mating surface. If the groove
-is an error, only the affected seal needs revision.
+00:01:50,000 --> 00:01:57,000
+In order sequence, the same shape can return after
+a different one. Each return requires a new setup.
 
 19
-00:02:09,000 --> 00:02:16,000
-The agent proposes a batch when function, shape and all supplied specifications match.
+00:01:57,000 --> 00:02:04,000
+Batching brings matching shapes together. The lowest
+order number in each batch sets its position in the queue.
 
 20
-00:02:16,000 --> 00:02:23,000
-Conflicting attributes split a group. Missing specifications still require engineering review.
+00:02:04,000 --> 00:02:11,000
+The body machine still makes 100 parts. Grouping
+them cuts the number of setups from 95 to 36.
 
 21
-00:02:23,000 --> 00:02:30,000
-An engineer must verify materials, tolerances and tooling before releasing a batch.
+00:02:11,000 --> 00:02:18,000
+A separate scheduler assigns times. Each machine spends
+time on setup and then processes every piece in the batch.
 
 22
-00:02:30,000 --> 00:02:37,000
-Each approved group needs one fabrication job. A part with no match needs its own job.
+00:02:18,000 --> 00:02:25,000
+Each station runs one job at a time. Different stations work in parallel.
 
 23
-00:02:37,000 --> 00:02:44,000
-The simulation assumes approval for all 66 repeated
-groups. The 23 unique parts bring the total to 89 jobs.
+00:02:25,000 --> 00:02:32,000
+All parts in a batch leave together. Their order IDs determine which assemblies receive them.
 
 24
-00:02:44,000 --> 00:02:51,000
-The agent recommends shared operations.
-A separate scheduler calculates when each machine runs.
+00:02:32,000 --> 00:02:39,000
+An order becomes ready when its last required part arrives.
+The scheduler sends the earliest complete set to engraving first.
 
 25
-00:02:51,000 --> 00:02:58,000
-Each station runs one job at a time. Batches with lower order numbers go first.
+00:02:39,000 --> 00:02:46,000
+Postponing engraving keeps identical parts interchangeable until all components arrive.
 
 26
-00:02:58,000 --> 00:03:05,000
-Each batch takes its setup time plus the time to process
-all its parts. The whole batch leaves together.
+00:02:46,000 --> 00:02:53,000
+Assembly starts when both the engraved part and the assembly station are available.
 
 27
-00:03:05,000 --> 00:03:12,000
-An order can move to finishing only when all its parts are ready.
+00:02:53,000 --> 00:03:00,000
+In both simulations, the body station finishes last.
+Engraving and assembly add three more minutes.
 
 28
-00:03:12,000 --> 00:03:19,000
-The shop delays engraving so that identical parts can share earlier operations.
+00:03:00,000 --> 00:03:07,000
+Each avoided body setup saves four minutes. The 59
+avoided setups account for the entire 236-minute difference.
 
 29
-00:03:19,000 --> 00:03:26,000
-Assembly starts at the later of two times, when engraving
-ends and when the assembly station becomes free.
-
-30
-00:03:26,000 --> 00:03:33,000
-We compare two schedules with identical machines
-and processing times. Only the grouping policy changes.
-
-31
-00:03:33,000 --> 00:03:40,000
-The body machine sets the pace in both schedules.
-It needs a new setup each time the shape changes.
-
-32
-00:03:40,000 --> 00:03:47,000
-At four minutes per setup, 59 fewer setups reduce
-total production time by 236 minutes in this simulation.
-
-33
-00:03:47,000 --> 00:03:54,000
-In a terminal, clone the repository and enter its folder. Use Python 3.12 with venv or uv.
-
-34
-00:03:54,000 --> 00:04:01,000
-Run the setup script once to install the CAD tools. Use the sample folder for your first run.
-
-35
-00:04:01,000 --> 00:04:08,000
-For your own designs, export one upright STEP
-assembly per order. Keep each component separate.
-
-36
-00:04:08,000 --> 00:04:15,000
-Use --inspect-only to measure parts locally. You can
-replace the sample path with your own CAD folder.
-
-37
-00:04:15,000 --> 00:04:22,000
-Check the counts in status.json. If parts are missing,
-check the STEP export before you continue.
-
-38
-00:04:22,000 --> 00:04:29,000
-Check what the agent will send and set the API key
-as the guide explains. Live analysis incurs charges.
-
-39
-00:04:29,000 --> 00:04:36,000
-Run the agent without the inspection flag. Choose a new output folder for every run.
-
-40
-00:04:36,000 --> 00:04:43,000
-Open report.html and select an order. Check the family and shape ID for each part.
-
-41
-00:04:43,000 --> 00:04:50,000
-Look up each batch ID in batches.csv. Count a part
-only once, even if it appears in two proposals.
-
-42
-00:04:50,000 --> 00:04:57,000
-Compare each flagged part with its reference.
-Check the affected interface against the specification.
-
-43
-00:04:57,000 --> 00:05:04,000
-Read sequence.json for the proposed stages.
-The agent leaves the original CAD files unchanged.
-
-44
-00:05:04,000 --> 00:05:11,000
-To reproduce the study offline, run the scheduling
-script from the repository root. No API key is required.
-
-45
-00:05:11,000 --> 00:05:18,000
-This replay always uses the recorded assignments.
-A new agent run produces a separate report.
-
-46
-00:05:18,000 --> 00:05:25,000
-Compare setup time on the body machine. The last
-assembly finish tells you when all orders are complete.
+00:03:07,000 --> 00:03:14,000
+Batching reduces setup time while preserving all 100 designs.
+The savings depend on geometry and machine times.
